@@ -17,8 +17,11 @@ import com.Thusia.RestAPI.HttpTools.Get;
 @RequestMapping("/domain")
 public class DomainController {
 
-    @Value("${JAMES_SERVER}")
-    private String JAMES_SERVER;
+    @Value("${JAMES_SERVER_IP}")
+    private String JAMES_SERVER_IP;
+
+    @Value("${JAMES_GET_DOMAINS}")
+    private String JAMES_GET_DOMAINS;
 
     @Operation(summary = "Get all items")
     @ApiResponses(value = {
@@ -33,9 +36,9 @@ public class DomainController {
     @GetMapping("/add")
     public String getAllItems() {
         String domain = "localhost";
-        String url = "https://official-joke-api.appspot.com/random_joke";
-        Get.send(url);
-        return JAMES_SERVER;
+        String url = "http://"+JAMES_SERVER_IP+"/"+JAMES_GET_DOMAINS;
+        String response = Get.send(url);
+        return response;
     }
 
     @GetMapping("/all")

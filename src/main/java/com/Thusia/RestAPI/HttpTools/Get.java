@@ -12,7 +12,7 @@ public class Get {
 
     //method send will be used to send a GET request to the server. It requires
     //the URL of the server to which the request is sent.
-    public static void send(String url) {
+    public static String send(String url) {
         try {
             // Create a URL object
             URL obj = new URL(url);
@@ -22,7 +22,6 @@ public class Get {
             // Specify the request method
             // Get the response code
             int responseCode = con.getResponseCode();
-            System.out.println(url);
 
             // Read the response
             if (responseCode == HttpURLConnection.HTTP_OK) { // 200
@@ -37,11 +36,14 @@ public class Get {
 
                 // Print the response
                 System.out.println("Response: " + response.toString());
+                return (response.toString());
             } else {
                 System.out.println("GET request failed");
+                return ("GET request failed");
             }
         } catch (IOException e) {
             e.printStackTrace();
+            return ("IOException: " + e.getMessage());
         }
     }
 }

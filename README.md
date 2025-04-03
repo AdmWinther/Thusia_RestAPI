@@ -10,3 +10,6 @@ keytool -importcert -file myCA.crt -alias myCA -keystore "C:\Users\Hossien\.jdks
 ```
 But before it, I had to export the certificate from the browser. You can find how to do it by just googling.
 
+# **HTTP vs HTTPs**:
+For now I am running my james server with HTTP. Later I need to change it to HTTPs and I need to generate an SSL certificate.
+The SSL certificate must be added to my keystore ofcourse.
