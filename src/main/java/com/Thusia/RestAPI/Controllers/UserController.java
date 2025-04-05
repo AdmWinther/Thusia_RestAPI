@@ -1,30 +1,37 @@
 package com.Thusia.RestAPI.Controllers;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import org.springframework.beans.factory.annotation.Value;
+import com.Thusia.RestAPI.HttpTools.HttpRequest;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@RestController
-@RequestMapping("/user")
-public class UserController {
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.Statement;
 
-    @Operation(summary = "Get all items")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Successful retrieval"),
-            @ApiResponse(responseCode = "404", description = "Items not found")
-    })
-    @GetMapping("/")
-    public String getAllItems() {
-        // Your logic to get all items
-        return "This is /localhost/user/ endpoint"; // Placeholder return
+@RestController
+@RequestMapping("/users")
+public class UserController {
+    @Value("${JAMES_SERVER_IP}")
+    private String JAMES_SERVER_IP;
+
+    @Value("${JAMES_USERS}")
+    private String JAMES_USERS;
+
+    @GetMapping("")
+    public String getAllUsers() {
+        String url = "http://"+JAMES_SERVER_IP+"/"+JAMES_USERS;
+        System.out.println("USERS Root is called, URL: " + url);
+        return HttpRequest.send(url, "GET", null);
     }
 
-    @GetMapping("/all")
-    public String getDomains() {
-        // Your logic to get all items
-        return "This is /localhost/user/all endpoint"; // Placeholder return
+    @GetMapping("/add")
+    public String PutNewUsers(@RequestBody String username, String password) {
+        String url = "http://"+JAMES_SERVER_IP+"/"+JAMES_USERS+"/"+username;
+        System.out.println("URL: " + url);
+        String body = "{ \"password\": \"" + password + "\" }";
+        return HttpRequest.send(url, "PUT", body);
     }
 }
