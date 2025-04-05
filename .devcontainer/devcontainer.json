@@ -1,14 +1,19 @@
 {
-  "name": "IntelliJ IDEA Dev Container",
-  "image": "jetbrains/intellij-idea:latest",
-  "customizations": {
-    "jetbrains": {
-      "plugins": [
-        "org.intellij.plugins.hcl"
-      ]
+  "name": "My Dev Container",
+  "image": "mcr.microsoft.com/devcontainers/java:0-17",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "17"
     }
   },
-  "remoteUser": "vscode",
-  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
-  "workspaceFolder": "/workspace"
+  "settings": {
+    "editor.formatOnSave": true,
+    "java.configuration.updateBuildConfiguration": "automatic"
+  },
+  "postCreateCommand": "echo Welcome to your Dev Container!",
+  "extensions": [
+    "vscjava.vscode-java-pack",
+    "esbenp.prettier-vscode"
+  ]
 }
+
