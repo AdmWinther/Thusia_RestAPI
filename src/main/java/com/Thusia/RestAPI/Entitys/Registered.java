@@ -1,9 +1,6 @@
 package com.Thusia.RestAPI.Entitys;
 
-import java.security.Timestamp;
 import java.time.LocalDateTime;
-
-import org.hibernate.grammars.hql.HqlParser.DateTimeContext;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -58,11 +55,11 @@ public class Registered {
         this.status = status;
     }
 
-    public Timestamp getLastUpdate() {
+    public LocalDateTime getLastUpdate() {
         return lastUpdate;
     }
 
-    public void setLastUpdate(Timestamp lastUpdate) {
+    public void setLastUpdate(LocalDateTime lastUpdate) {
         this.lastUpdate = lastUpdate;
     }
 }
