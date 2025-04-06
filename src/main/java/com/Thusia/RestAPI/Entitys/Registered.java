@@ -1,6 +1,9 @@
 package com.Thusia.RestAPI.Entitys;
 
 import java.security.Timestamp;
+import java.time.LocalDateTime;
+
+import org.hibernate.grammars.hql.HqlParser.DateTimeContext;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -23,8 +26,8 @@ public class Registered {
     @Column(nullable = false, length = 255) // Specifies the status column
     private String status;
 
-    @Column(name = "lastUpdate", updatable = false) // Specifies the lastUpdate column, which is not updatable
-    private Timestamp lastUpdate;
+    @Column(name = "last_update", nullable = false) // Specifies the lastUpdate column, which is not updatable
+    private LocalDateTime lastUpdate;
 
     // Default constructor (required by JPA)
     public Registered() {
