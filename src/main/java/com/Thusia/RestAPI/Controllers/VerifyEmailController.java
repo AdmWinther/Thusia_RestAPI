@@ -1,6 +1,8 @@
 package com.Thusia.RestAPI.Controllers;
 
 
+import com.Thusia.RestAPI.Entitys.Person;
+import com.Thusia.RestAPI.Entitys.PersonExtended;
 import com.Thusia.RestAPI.Entitys.PersonExtendedSingle;
 import com.Thusia.RestAPI.Toolbox.Authentication;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +14,10 @@ import com.google.gson.Gson;
 import com.Thusia.RestAPI.Toolbox.HttpTools.HttpRequest;
 
 import com.Thusia.RestAPI.Entitys.AuthenticationResponseBody;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
 
 @RestController
 @RequestMapping("/verifyEmail")
@@ -36,9 +42,24 @@ public class VerifyEmailController {
         String token = authentication.getAuthenticationToken();
 
         String responseJson = HttpRequest.get(url, token);
+        System.out.println("Response JSON: " + responseJson.toUpperCase());
         Gson gson = new Gson();
+//        PersonExtendedSingle personExtendedSingle = new PersonExtendedSingle();
         PersonExtendedSingle personExtendedSingle = gson.fromJson(responseJson, PersonExtendedSingle.class);
-        System.out.println("PersonExtendedSingle: " + personExtendedSingle);
+
+
+        PersonExtended personExtended = personExtendedSingle.data;
+
+
+
+
+
+
+        System.out.println("PersonExtendedSingle.type: " + personExtended.type);
+        System.out.println("id: " + personExtended.id);
+
+        Person person = personExtended.attributes;
+        System.out.println("person: " + person.email1);
         return personExtendedSingle.toString();
     }
 
