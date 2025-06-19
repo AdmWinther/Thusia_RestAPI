@@ -1,0 +1,31 @@
+package com.Thusia.RestAPI.Toolbox;
+
+import com.Thusia.RestAPI.Entitys.AuthenticationResponseBody;
+import com.Thusia.RestAPI.Toolbox.HttpTools.HttpRequest;
+import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Value;
+import com.google.gson.Gson;
+
+@Component
+public class Authentication {
+    @Value("${CRM_API_ServerUrl}")
+    private String CRM_API_ServerUrl;
+
+    @Value("${CRM_API_AuthenticationUrl}")
+    private String CRM_API_AuthenticationUrl;
+
+    @Value("${CRM_API_AuthenticationClientId}")
+    private String CRM_API_AuthenticationClientId;
+
+    public String getAuthenticationToken() {
+
+        String url = CRM_API_ServerUrl + CRM_API_AuthenticationUrl;
+        String jsonBody = "{\"grant_type\":\"client_credentials\", \"client_id\":\""+CRM_API_AuthenticationClientId+"\", \"client_secret\":\"secret\"}";
+        String authenticationResponse = HttpRequest.post(url, jsonBody);
+
+        Gson gson = new Gson();
+        AuthenticationResponseBody responseBody = gson.fromJson(authenticationResponse, AuthenticationResponseBody.class);
+        System.out.println("Response Body: " + responseBody.getAccessToken());
+        return responseBody.getAccessToken();
+    }
+}
