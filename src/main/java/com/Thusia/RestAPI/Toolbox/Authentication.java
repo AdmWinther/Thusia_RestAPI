@@ -21,11 +21,11 @@ public class Authentication {
 
         String url = CRM_API_ServerUrl + CRM_API_AuthenticationUrl;
         String jsonBody = "{\"grant_type\":\"client_credentials\", \"client_id\":\""+CRM_API_AuthenticationClientId+"\", \"client_secret\":\"secret\"}";
-        String authenticationResponse = HttpRequest.post(url, jsonBody);
+        String authenticationResponse = HttpRequest.post(url, jsonBody, "");
 
         Gson gson = new Gson();
         AuthenticationResponseBody responseBody = gson.fromJson(authenticationResponse, AuthenticationResponseBody.class);
-        System.out.println("Response Body: " + responseBody.getAccessToken());
+        System.out.println("Token (Authentication.getAuthenticationToken line 28): " + responseBody.getAccessToken());
         return responseBody.getAccessToken();
     }
 }

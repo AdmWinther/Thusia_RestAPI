@@ -1,8 +1,12 @@
 package com.Thusia.RestAPI.Toolbox.HttpTools;
 
+import com.Thusia.RestAPI.Entitys.Attribute;
+
 import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.Arrays;
+import java.util.List;
 
 public class HttpRequest {
     // This class is a placeholder for HTTP GET requests.
@@ -24,23 +28,40 @@ public class HttpRequest {
             connection.setRequestProperty("Authorization", token);
 
 
-            // Read response
-            BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
-            String line;
-            StringBuilder response = new StringBuilder();
-            while ((line = reader.readLine()) != null) {
-                response.append(line);
-            }
-            reader.close();
+            int responseCode = connection.getResponseCode();
+            int[] acceptableResponseCodes = new int[]{
+                    HttpURLConnection.HTTP_OK, // 200
+                    HttpURLConnection.HTTP_CREATED, // 201
+                    HttpURLConnection.HTTP_NO_CONTENT // 204
+            };
+            // Read the response
+            if (Arrays.stream(acceptableResponseCodes).anyMatch(code -> code == responseCode)) {   // 200, 201 or 204
+                // Read response
+                BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
+                String line;
+                StringBuilder response = new StringBuilder();
+                while ((line = reader.readLine()) != null) {
+                    response.append(line);
+                }
+                reader.close();
 
-            System.out.println("Response: " + response.toString());
-            return response.toString();
+//                System.out.println("Response (HttpRequest.get line 40): " + response.toString());
+                return response.toString();
+//            } if (responseCode == HttpURLConnection.HTTP_UNAUTHORIZED) {
+//                return ("{\"Error\": \"GET request failed. HttpRequest.java line 43. ResponseCode: " + responseCode + " " + connection.getResponseMessage() + "\"}");
+            } else {
+                //Throw an exception if the response code is not OK or NO_CONTENT
+                throw new Exception("GET request failed. HttpRequest.java line 54. ResponseCode: " + responseCode + " " + connection.getResponseMessage());
+//                System.out.println("{\"Error\": \"GET request failed. HttpRequest.java line 45. ResponseCode: " + responseCode + " " + connection.getResponseMessage() + "\"}");
+//                return ("{\"Error\": \"GET request failed. HttpRequest.java line 46. ResponseCode: " + responseCode + " " + connection.getResponseMessage() + "\"}");
+            }
         } catch (Exception e) {
-            return e.getMessage();
+            throw new RuntimeException("GET request failed. HttpRequest.java line 59. Error Message: " + e.getMessage());
+//            return ("{\"Error\": \"GET request failed HttpRequest.java line 49. Error Message: " + e.getMessage() + "\"}");
         }
     }
 
-    public static String post(String serverUrl, String jsonBody) {
+    public static String post(String serverUrl, String jsonBody, String token) {
         try {
             URL url = new URL(serverUrl);
             HttpURLConnection connection = (HttpURLConnection) url.openConnection();
@@ -50,6 +71,77 @@ public class HttpRequest {
             connection.setRequestProperty("Content-Type", "application/json");
             connection.setRequestProperty("Accept", "application/json");
             connection.setRequestProperty("Accept-Encoding", "gzip, deflate, br");
+            if (token != null && !token.isEmpty()) connection.setRequestProperty("Authorization", token); //set the token in the request
+
+
+            // Set request body if provided
+            connection.setDoOutput(true); // Enable output for request body
+            // Define request body
+
+            try (OutputStream os = connection.getOutputStream()) {
+                os.write(jsonBody.getBytes());
+                os.flush();
+            }
+
+            // Read the response properly
+            BufferedReader in = new BufferedReader(
+                    new InputStreamReader(connection.getInputStream())
+            );
+            String inputLine;
+            StringBuilder responseBody = new StringBuilder();
+
+            while ((inputLine = in.readLine()) != null) {
+                responseBody.append(inputLine);
+            }
+            in.close();
+
+            // Specify the request method
+            // Get the response code
+            int responseCode = connection.getResponseCode();
+
+            int[] acceptableResponseCodes = new int[]{
+                    HttpURLConnection.HTTP_OK, // 200
+                    HttpURLConnection.HTTP_CREATED, // 201
+                    HttpURLConnection.HTTP_NO_CONTENT // 204
+            };
+            // Read the response
+            if (Arrays.stream(acceptableResponseCodes).anyMatch(code -> code == responseCode)) {   // 200, 201 or 204
+
+
+
+                // Print response code
+                System.out.println("Response Code (HttpRequest.post line 98): " + connection.getResponseCode());
+                // Read response
+//                System.out.println("Response Message (HttpRequest.post line 100): " + connection.getResponseMessage());
+                //read the response body
+//                System.out.println("Response Body (HttpRequest.post line 102): " + responseBody.toString());
+                return responseBody.toString();
+            } else {
+                //Throw an exception if the response code is not OK or NO_CONTENT
+                throw new Exception("POST request failed, HttpRequest.java line 121. ResponseCode: " + responseCode + " " + connection.getResponseMessage());
+//                System.out.println("{\"Error\": \"POST request failed, HttpRequest.java line 101. ResponseCode: "+responseCode + " " + connection.getResponseMessage()+"\"}");
+//                return ("{\"Error\": \"POST request failed, HttpRequest.java line 101. ResponseCode: "+responseCode + " " + connection.getResponseMessage()+"\"}");
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("POST request failed. HttpRequest.java line 128. Error Message: " + e.getMessage());
+//            return ("{\"Error\": \"POST request failed. HttpRequest.java line 106. Error Message: " + e.getMessage() + "\"}");
+        }
+    }
+
+    public static String patch(String serverUrl, String jsonBody, String token) {
+        try {
+            URL url = new URL(serverUrl);
+            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+            connection.setRequestMethod("POST");
+
+            // Set request headers if needed
+            connection.setRequestProperty("Content-Type", "application/json");
+            connection.setRequestProperty("Accept", "application/json");
+            connection.setRequestProperty("Accept-Encoding", "gzip, deflate, br");
+            connection.setRequestProperty("X-HTTP-Method-Override", "PATCH"); // Override to PATCH method
+            connection.setRequestProperty("Authorization", token);
 
             // Set request body if provided
             connection.setDoOutput(true); // Enable output for request body
@@ -77,26 +169,32 @@ public class HttpRequest {
             int responseCode = connection.getResponseCode();
 
             // Read the response
-            if (responseCode == HttpURLConnection.HTTP_OK || responseCode == HttpURLConnection.HTTP_NO_CONTENT) { // 200
-                                                                                                                    // or
-                                                                                                                    // 204
+            int[] acceptableResponseCodes = new int[]{
+                    HttpURLConnection.HTTP_OK, // 200
+                    HttpURLConnection.HTTP_CREATED, // 201
+                    HttpURLConnection.HTTP_NO_CONTENT // 204
+            };
+            // Read the response
+            if (Arrays.stream(acceptableResponseCodes).anyMatch(code -> code == responseCode)) {   // 200, 201 or 204
 
                 // Print response code
-                System.out.println("Response Code: " + connection.getResponseCode());
+                System.out.println("Response Code (HttpRequest.post line 181): " + connection.getResponseCode());
                 // Read response
-                System.out.println("Response Message: " + connection.getResponseMessage());
+//                System.out.println("Response Message (HttpRequest.post line 100): " + connection.getResponseMessage());
                 //read the response body
-                System.out.println("Response Body: " + responseBody.toString());
+//                System.out.println("Response Body (HttpRequest.post line 102): " + responseBody.toString());
                 return responseBody.toString();
             } else {
-                System.out.println("GET request failed");
-                return (responseCode + " " + connection.getResponseMessage());
+                //Throw an exception if the response code is not OK or NO_CONTENT
+                throw new Exception("POST request failed, HttpRequest.java line 189. ResponseCode: " + responseCode + " " + connection.getResponseMessage());
+//                System.out.println("{\"Error\": \"POST request failed, HttpRequest.java line 101. ResponseCode: "+responseCode + " " + connection.getResponseMessage()+"\"}");
+//                return ("{\"Error\": \"POST request failed, HttpRequest.java line 101. ResponseCode: "+responseCode + " " + connection.getResponseMessage()+"\"}");
             }
 
         } catch (Exception e) {
             e.printStackTrace();
-            return "Error: " + e.getMessage();
+            throw new RuntimeException("POST request failed. HttpRequest.java line 196. Error Message: " + e.getMessage());
+//            return ("{\"Error\": \"POST request failed. HttpRequest.java line 106. Error Message: " + e.getMessage() + "\"}");
         }
     }
-
 }
