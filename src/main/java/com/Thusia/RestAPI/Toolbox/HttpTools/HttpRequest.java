@@ -1,7 +1,5 @@
 package com.Thusia.RestAPI.Toolbox.HttpTools;
 
-import com.Thusia.RestAPI.Entitys.Attribute;
-
 import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -16,7 +14,7 @@ public class HttpRequest {
     // the URL of the server to which the request is sent.
     public static String get(String serverUrl, String token) {
         try {
-
+            System.out.println(serverUrl);
             URL url = new URL(serverUrl);
             HttpURLConnection connection = (HttpURLConnection) url.openConnection();
             connection.setRequestMethod("GET");

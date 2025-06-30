@@ -1,6 +1,6 @@
 package com.Thusia.RestAPI.Entitys;
 
-public class AuthenticationResponseBody extends ApiResponse{
+public class AuthenticationResponseBody { //implements ICrmModuleAttributes {
     private String token_type;
     private String access_token;
     private String expires_in;

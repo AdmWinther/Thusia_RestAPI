@@ -1,6 +1,6 @@
 package com.Thusia.RestAPI.Entitys;
 
-public class Account extends ApiResponse{
+public class CrmAccountAttributes { //implements ICrmModuleAttributes {
     private String name;
     private String date_entered;
     private String date_modified;
