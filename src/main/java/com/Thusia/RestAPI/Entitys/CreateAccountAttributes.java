@@ -1,11 +1,19 @@
 package com.Thusia.RestAPI.Entitys;
 
 public class CreateAccountAttributes { //implements ICrmModuleAttributes {
+    //Because this class is supposed to be sent to CRM and CRM nameing convention is different, we need to comply with PHP naming convention.
+    //Therefore instead of firstName and lastName, we use first_name for example.
     public String name;
     public String email1;
+    public String industry;
 
-    public CreateAccountAttributes(String fullName, String emailAddress) {
-        this.name = fullName;
+    public CreateAccountAttributes(String firstName, String last_name, String emailAddress, String passwordHash) {
+
+        //Account does not accept firstName and lastName as separate fields, it accepts name as a single field.
+        //So we need to concatenate firstName and lastName with a separator.
+        this.name = firstName + "%" + last_name; //This is a concatenation of first_name and last_name.
         this.email1 = emailAddress;
+        //The industry field is used to store the password hash. Later when Account is converted to User, the password hash will be used to create the user.
+        this.industry = passwordHash;
     }
 }

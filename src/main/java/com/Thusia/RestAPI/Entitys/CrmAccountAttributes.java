@@ -1,7 +1,7 @@
 package com.Thusia.RestAPI.Entitys;
 
 public class CrmAccountAttributes { //implements ICrmModuleAttributes {
-    private String name;
+    public String name;
     private String date_entered;
     private String date_modified;
     private String modified_user_id;
@@ -17,7 +17,7 @@ public class CrmAccountAttributes { //implements ICrmModuleAttributes {
     private String assigned_user_link;
     private String SecurityGroups;
 
-    private String industry;
+    public String industry;
     private String annual_revenue;
     private String phone_fax;
     private String billing_address_street;

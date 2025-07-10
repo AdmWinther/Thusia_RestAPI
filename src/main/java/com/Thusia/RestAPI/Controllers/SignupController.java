@@ -39,10 +39,18 @@ public class SignupController {
     public ResponseEntity<String> checkIfEmailUsedForAnotherAccount(@RequestBody SignupRequestBody signupRequestBody) {
 
         System.out.println("Signup is called.");
-        System.out.println("Email address: " + signupRequestBody.getEmailAddress());
         String emailAddress = signupRequestBody.getEmailAddress();
-        String fullName = signupRequestBody.getFullName();
-        System.out.println("Full name: " + signupRequestBody.getFullName());
+        System.out.println("Email address: " + emailAddress);
+
+        String firstName = signupRequestBody.getFirstName();
+        System.out.println("First name: " + firstName);
+
+        String lastName = signupRequestBody.getLastName();
+        System.out.println("First name: " + lastName);
+
+        String passwordHash= signupRequestBody.getPasswordHash();
+        System.out.println("Password hash: " + passwordHash);
+
         String url = CRM_API_ServerUrl + CRM_API_AllModulesUrl + "/" + CRM_NewAccountModuleName +"/";
         String token;
 
@@ -53,10 +61,16 @@ public class SignupController {
                     .status(HttpStatus.BAD_REQUEST)
                     .body("Email Address field cannot be empty.");
         }
-        if (fullName.isEmpty()) {
+        if (firstName.isEmpty()) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
-                    .body("Full Name field cannot be empty.");
+                    .body("First Name field cannot be empty.");
+        }
+
+        if (lastName.isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("Last Name field cannot be empty.");
         }
         // Is email containing alphanumeric characters, contains '@', dot, and a domain
         if (!emailAddress.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
@@ -79,7 +93,7 @@ public class SignupController {
                     .body(messageAndException);
         }
 
-        // Fetch the account information from CRM to see if the email address is already used for another account
+        // Fetch the account information from CRM to see if the email address is already used for another ACCOUNT
         try {
             String getAllAccountsURL = CRM_API_ServerUrl + CRM_API_AllModulesUrl+ "/Accounts";
             getAllAccountsURL = getAllAccountsURL + "?filter[email1][eq]="+ emailAddress;
@@ -104,7 +118,7 @@ public class SignupController {
                     .body(messageAndException);
         }
 
-        // Fetch the users information from CRM to see if the email address is already used by a user
+        // Fetch the users information from CRM to see if the email address is already used by a USER (formerly we controlled only Accounts)
         try {
             String getAllAccountsURL = CRM_API_ServerUrl + CRM_API_AllModulesUrl+ "/Users";
             getAllAccountsURL = getAllAccountsURL + "?filter[email1][eq]="+ emailAddress;
@@ -132,7 +146,7 @@ public class SignupController {
         // If the email address is not used for another account, register a new account
         try {
             String registerNewAccountURL = CRM_API_ServerUrl + CRM_API_AllModulesUrl;
-            CreateAccountAttributes attributes = new CreateAccountAttributes(fullName, emailAddress);
+            CreateAccountAttributes attributes = new CreateAccountAttributes(firstName, lastName, emailAddress, passwordHash);
             CrmModuleQueryResultItem signupBody = new CrmModuleQueryResultItem("Accounts", attributes);
             CrmModuleQueryResultSingle crmModuleQueryResultSingle = new CrmModuleQueryResultSingle(signupBody);
 

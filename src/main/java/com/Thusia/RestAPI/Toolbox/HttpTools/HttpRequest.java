@@ -195,4 +195,60 @@ public class HttpRequest {
 //            return ("{\"Error\": \"POST request failed. HttpRequest.java line 106. Error Message: " + e.getMessage() + "\"}");
         }
     }
+
+    public static String delete(String deleteAccountUrl, String token) {
+        try {
+            URL url = new URL(deleteAccountUrl);
+            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+            connection.setRequestMethod("DELETE");
+
+            // Set request headers if needed
+            connection.setRequestProperty("Content-Type", "application/json");
+            connection.setRequestProperty("Accept", "application/json");
+            connection.setRequestProperty("Accept-Encoding", "gzip, deflate, br");
+            connection.setRequestProperty("Authorization", token);
+
+            // Set request body if provided
+            //connection.setDoOutput(true); // Enable output for request body
+            // Define request body
+
+            // Read the response properly
+            BufferedReader in = new BufferedReader(
+                    new InputStreamReader(connection.getInputStream())
+            );
+            String inputLine;
+            StringBuilder responseBody = new StringBuilder();
+
+            while ((inputLine = in.readLine()) != null) {
+                responseBody.append(inputLine);
+            }
+            in.close();
+
+            // Specify the request method
+            // Get the response code
+            int responseCode = connection.getResponseCode();
+
+            // Read the response
+            int[] acceptableResponseCodes = new int[]{
+                    HttpURLConnection.HTTP_OK, // 200
+                    HttpURLConnection.HTTP_CREATED, // 201
+                    HttpURLConnection.HTTP_NO_CONTENT // 204
+            };
+            // Read the response
+            if (Arrays.stream(acceptableResponseCodes).anyMatch(code -> code == responseCode)) {   // 200, 201 or 204
+
+                // Print response code
+                System.out.println("Response Code (HttpRequest.post line 241): " + connection.getResponseCode());
+                return responseBody.toString();
+            } else {
+                //Throw an exception if the response code is not OK or NO_CONTENT
+                throw new Exception("DELETE request failed, HttpRequest.java line 249. ResponseCode: " + responseCode + " " + connection.getResponseMessage());
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("DELETE request failed. HttpRequest.java line 256. Error Message: " + e.getMessage());
+//            return ("{\"Error\": \"POST request failed. HttpRequest.java line 106. Error Message: " + e.getMessage() + "\"}");
+        }
+    }
 }
