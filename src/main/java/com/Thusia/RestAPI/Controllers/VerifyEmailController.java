@@ -76,15 +76,16 @@ public class VerifyEmailController {
                     .body(messageAndException);
         }
 
-        //Verify the code and update the account attributes like setting to ADMIN instead of DEMO
-        //TODO: There is no need to update the account attributes, just verify the code. The account will be deleted after the user is created.
+        //Verify the code and
+        //UPDATE1: CREATE A USER IN JOOMLA FROM THE ACCOUNT INFORMATION
+        //UPDATE2: Change the account type to customer.
         try {
             if(code.equalsIgnoreCase(verificationCodeFromResponse)) {
-                System.out.println("Email verified successfully for account with ID: " + userId);
+                System.out.println("Account_ID and Code are correct for Account_ID: " + userId);
             } else {
                 return ResponseEntity
                         .status(HttpStatus.BAD_REQUEST)
-                        .body("Verification is not possible. Please contact support.");
+                        .body("Either Code or Account_ID is incorrect.");
             }
         } catch (Exception e) {
             System.out.println("Error while authenticating email address: " + e.getMessage());
@@ -93,35 +94,36 @@ public class VerifyEmailController {
                     .body("Error while authenticating email address: " + e.getMessage());
         }
 
-        //Make a new user from the account information
+        //Make a new user from the account information in Joomla
+        //TODO: Create a user in Joomla from the account information
         try {
             String createUserUrl = CRM_API_ServerUrl + CRM_API_AllModulesUrl;
             // Copy the required attributes from the account to the user
             String email1 = accountAttributes.email1;
             String fullName = accountAttributes.name;
-            String firsName = fullName.split("%")[0];
-            String lastName = fullName.split("%")[1];
+            String firsName = fullName.split(" ")[0];
+            String lastName = fullName.split(" ")[1];
             String userHash = accountAttributes.industry; // The industry field is used to store the password hash
             CreateUserAttributes createUserAttributes = new CreateUserAttributes(firsName, lastName, email1, userHash);
 
-            CrmModuleQueryResultItem<CreateUserAttributes> userItem =
-                    new CrmModuleQueryResultItem<CreateUserAttributes>("Users", createUserAttributes);
-
-            CrmModuleQueryResultSingle<CrmModuleQueryResultItem<CreateUserAttributes>> createUserBody =
-                    new CrmModuleQueryResultSingle<CrmModuleQueryResultItem<CreateUserAttributes>>(userItem);
-
-            Gson gson = new Gson();
-            String jsonBody = gson.toJson(createUserBody);
-
-            String createNewUserResponse = HttpRequest.post(createUserUrl, jsonBody, token);
-            System.out.println("createNewUserResponse: " + createNewUserResponse);
-            System.out.println("User created successfully.");
-            // AFTER ############################################################################
-
-
-
-            CrmModuleQueryResultSingle createUserResponse =
-                    gson.fromJson(createNewUserResponse, CrmModuleQueryResultSingle.class);
+//            CrmModuleQueryResultItem<CreateUserAttributes> userItem =
+//                    new CrmModuleQueryResultItem<CreateUserAttributes>("Users", createUserAttributes);
+//
+//            CrmModuleQueryResultSingle<CrmModuleQueryResultItem<CreateUserAttributes>> createUserBody =
+//                    new CrmModuleQueryResultSingle<CrmModuleQueryResultItem<CreateUserAttributes>>(userItem);
+//
+//            Gson gson = new Gson();
+//            String jsonBody = gson.toJson(createUserBody);
+//
+//            String createNewUserResponse = HttpRequest.post(createUserUrl, jsonBody, token);
+//            System.out.println("createNewUserResponse: " + createNewUserResponse);
+//            System.out.println("User created successfully.");
+//            // AFTER ############################################################################
+//
+//
+//
+//            CrmModuleQueryResultSingle createUserResponse =
+//                    gson.fromJson(createNewUserResponse, CrmModuleQueryResultSingle.class);
 
         } catch (Exception e) {
             System.out.println("Error while creating a new user: " + e.getMessage());
@@ -130,10 +132,8 @@ public class VerifyEmailController {
                     .body("Error while creating a new user: " + e.getMessage());
         }
 
-        // Delete the account after the user is created
+        // Change the account type to customer
         try {
-
-
             String updateAccountUrl = CRM_API_ServerUrl + CRM_API_AllModulesUrl;
             UpdateAccountAttributes attributes = new UpdateAccountAttributes();
             UpdateAccountTotal updateBody = new UpdateAccountTotal(CRM_NewAccountModuleName, userId, attributes);
@@ -142,18 +142,11 @@ public class VerifyEmailController {
             String jsonBody = gson.toJson(updateBody);
             String authenticationResponse = HttpRequest.patch(updateAccountUrl, jsonBody, token);
 
-
-
-
-            String deleteAccountUrl = CRM_API_ServerUrl + CRM_API_AllModulesUrl + "/" + "Accounts" + "/" + userId;
-            String deleteResponse = HttpRequest.delete(deleteAccountUrl, token);
-            System.out.println("deleteResponse: " + deleteResponse);
-            System.out.println("Account deleted successfully.");
         } catch (Exception e) {
-            System.out.println("Error while deleting the account: " + e.getMessage());
+            System.out.println("Error while updating the account after email verification: " + e.getMessage());
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
-                    .body("Error while deleting the account: " + e.getMessage());
+                    .body("Error while updating the account after email verification: " + e.getMessage());
         }
 
         return ResponseEntity
