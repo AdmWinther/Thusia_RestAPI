@@ -4,13 +4,17 @@ public class SignupRequestBody {
     private final String emailAddress;
     private final String firstName;
     private final String lastName;
-    private final String passwordHash;
+    // The industry field is used to store the password (unhashed).
+    private final String industry;
 
-    public SignupRequestBody(String emailAddress, String firstName, String lastName, String passwordHash) {
+
+    // The industry field is used to store the password (unhashed).
+    public SignupRequestBody(String emailAddress, String firstName, String lastName, String industry) {
         this.emailAddress = emailAddress;
         this.firstName = firstName;
         this.lastName = lastName;
-        this.passwordHash = passwordHash;
+        // The industry field is used to store the password (unhashed).
+        this.industry = industry;
     }
 
     public String getEmailAddress() {
@@ -25,8 +29,9 @@ public class SignupRequestBody {
         return lastName;
     }
 
-    public String getPasswordHash() {
-        return passwordHash;
+    // The industry field is used to store the password (unhashed).
+    public String getIndustry() {
+        return industry;
     }
 
 }

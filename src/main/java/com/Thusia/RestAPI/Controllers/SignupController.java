@@ -48,8 +48,9 @@ public class SignupController {
         String lastName = signupRequestBody.getLastName();
         System.out.println("First name: " + lastName);
 
-        String passwordHash= signupRequestBody.getPasswordHash();
-        System.out.println("Password hash: " + passwordHash);
+        // The industry field is used to store the password (unhashed).
+        String password= signupRequestBody.getIndustry();
+        System.out.println("Password Un-hash: " + password);
 
         String url = CRM_API_ServerUrl + CRM_API_AllModulesUrl + "/" + CRM_NewAccountModuleName +"/";
         String token;
@@ -146,7 +147,7 @@ public class SignupController {
         // If the email address is not used for another account, register a new account
         try {
             String registerNewAccountURL = CRM_API_ServerUrl + CRM_API_AllModulesUrl;
-            CreateAccountAttributes attributes = new CreateAccountAttributes(firstName, lastName, emailAddress, passwordHash);
+            CreateAccountAttributes attributes = new CreateAccountAttributes(firstName, lastName, emailAddress, password);
             CrmModuleQueryResultItem signupBody = new CrmModuleQueryResultItem("Accounts", attributes);
             CrmModuleQueryResultSingle crmModuleQueryResultSingle = new CrmModuleQueryResultSingle(signupBody);
 

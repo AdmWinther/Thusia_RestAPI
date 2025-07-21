@@ -29,6 +29,19 @@ public class VerifyEmailController {
     @Value("${CRM_NewAccountModuleName}")
     private String CRM_NewAccountModuleName;
 
+    @Value("${JOOMLA_DOMAIN}")
+    private String JOOMLA_DOMAIN;
+
+    @Value("${JOOMLA_API_BASE_URL}")
+    private String JOOMLA_API_BASE_URL;
+
+
+    @Value("${JOOMLA_API_USERS}")
+    private String JOOMLA_API_USERS;
+
+    @Value("${JOOMLA_API_TOKEN}")
+    private String JOOMLA_API_TOKEN;
+
     @Autowired
     private Authentication authentication;
 
@@ -97,39 +110,30 @@ public class VerifyEmailController {
         //Make a new user from the account information in Joomla
         //TODO: Create a user in Joomla from the account information
         try {
-            String createUserUrl = CRM_API_ServerUrl + CRM_API_AllModulesUrl;
+            String createUserUrl = JOOMLA_DOMAIN + JOOMLA_API_BASE_URL + JOOMLA_API_USERS;
             // Copy the required attributes from the account to the user
             String email1 = accountAttributes.email1;
             String fullName = accountAttributes.name;
-            String firsName = fullName.split(" ")[0];
-            String lastName = fullName.split(" ")[1];
-            String userHash = accountAttributes.industry; // The industry field is used to store the password hash
-            CreateUserAttributes createUserAttributes = new CreateUserAttributes(firsName, lastName, email1, userHash);
+            String password = accountAttributes.industry; // The industry field is used to store the password
+            JoomlaApiNewUserRequestBody joomlaUser = new JoomlaApiNewUserRequestBody(email1, fullName, password);
 
-//            CrmModuleQueryResultItem<CreateUserAttributes> userItem =
-//                    new CrmModuleQueryResultItem<CreateUserAttributes>("Users", createUserAttributes);
-//
-//            CrmModuleQueryResultSingle<CrmModuleQueryResultItem<CreateUserAttributes>> createUserBody =
-//                    new CrmModuleQueryResultSingle<CrmModuleQueryResultItem<CreateUserAttributes>>(userItem);
-//
-//            Gson gson = new Gson();
-//            String jsonBody = gson.toJson(createUserBody);
-//
-//            String createNewUserResponse = HttpRequest.post(createUserUrl, jsonBody, token);
-//            System.out.println("createNewUserResponse: " + createNewUserResponse);
-//            System.out.println("User created successfully.");
-//            // AFTER ############################################################################
-//
-//
-//
-//            CrmModuleQueryResultSingle createUserResponse =
-//                    gson.fromJson(createNewUserResponse, CrmModuleQueryResultSingle.class);
+            Gson gson = new Gson();
+            String jsonBody = gson.toJson(joomlaUser);
+
+            System.out.println("Joomla NewUserRequestBody: " + jsonBody);
+
+            String apiResponse = HttpRequest.postJoomla(createUserUrl, jsonBody, JOOMLA_API_TOKEN);
+            System.out.println("Joomla createNewUserResponse: " + apiResponse);
+            System.out.println("User created successfully.");
+
+            JoomlaApiNewUserResponse joomlaResponse =
+                    gson.fromJson(apiResponse, JoomlaApiNewUserResponse.class);
 
         } catch (Exception e) {
-            System.out.println("Error while creating a new user: " + e.getMessage());
+            System.out.println("Error while creating a new user in Joomla: " + e.getMessage());
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
-                    .body("Error while creating a new user: " + e.getMessage());
+                    .body("Error while creating a new user in Joomla: " + e.getMessage());
         }
 
         // Change the account type to customer
