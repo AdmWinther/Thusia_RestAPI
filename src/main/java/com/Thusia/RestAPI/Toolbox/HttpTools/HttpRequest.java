@@ -131,6 +131,10 @@ public class HttpRequest {
 
     public static String postJoomla(String serverUrl, String jsonBody, String token) {
         try {
+            System.out.println("Joomla POST Request");
+            System.out.println("Server URL: " + serverUrl);
+            System.out.println("JSON Body: " + jsonBody);
+
             URL url = new URL(serverUrl);
             HttpURLConnection connection = (HttpURLConnection) url.openConnection();
             connection.setRequestMethod("POST");
@@ -180,7 +184,7 @@ public class HttpRequest {
 
 
                 // Print response code
-                System.out.println("Response Code (HttpRequest.post line 98): " + connection.getResponseCode());
+                System.out.println("Response Code (HttpRequest.post line 183): " + connection.getResponseCode());
                 // Read response
 //                System.out.println("Response Message (HttpRequest.post line 100): " + connection.getResponseMessage());
                 //read the response body
@@ -188,14 +192,15 @@ public class HttpRequest {
                 return responseBody.toString();
             } else {
                 //Throw an exception if the response code is not OK or NO_CONTENT
-                throw new Exception("POST request failed, HttpRequest.java line 121. ResponseCode: " + responseCode + " " + connection.getResponseMessage());
+                throw new Exception("POST request failed, HttpRequest.java line 191. ResponseCode: " + responseCode + " " + connection.getResponseMessage());
 //                System.out.println("{\"Error\": \"POST request failed, HttpRequest.java line 101. ResponseCode: "+responseCode + " " + connection.getResponseMessage()+"\"}");
 //                return ("{\"Error\": \"POST request failed, HttpRequest.java line 101. ResponseCode: "+responseCode + " " + connection.getResponseMessage()+"\"}");
             }
 
         } catch (Exception e) {
+            System.out.println(e.getMessage());
             e.printStackTrace();
-            throw new RuntimeException("POST request failed. HttpRequest.java line 128. Error Message: " + e.getMessage());
+            throw new RuntimeException("POST request failed. HttpRequest.java line 198. Error Message: " + e.getMessage());
 //            return ("{\"Error\": \"POST request failed. HttpRequest.java line 106. Error Message: " + e.getMessage() + "\"}");
         }
     }

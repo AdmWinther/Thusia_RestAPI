@@ -12,6 +12,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Objects;
+
 
 @RestController
 @RequestMapping("/signup")
@@ -33,12 +35,15 @@ public class SignupController {
     private Authentication authentication;
 
     //Solve the CORS issue. I need to add this to allow the frontend to access the backend.
-    @CrossOrigin(origins = "http://localhost:3000")
+    @CrossOrigin(origins = "https://www.awin.dk")
     @PostMapping("")
     //Receive the email address and full name from the header
     public ResponseEntity<String> checkIfEmailUsedForAnotherAccount(@RequestBody SignupRequestBody signupRequestBody) {
 
         System.out.println("Signup is called.");
+
+        SimpleResponseMessage response = new SimpleResponseMessage("");
+
         String emailAddress = signupRequestBody.getEmailAddress();
         System.out.println("Email address: " + emailAddress);
 
@@ -49,7 +54,7 @@ public class SignupController {
         System.out.println("First name: " + lastName);
 
         // The industry field is used to store the password (unhashed).
-        String password= signupRequestBody.getIndustry();
+        String password= signupRequestBody.getPassword();
         System.out.println("Password Un-hash: " + password);
 
         String url = CRM_API_ServerUrl + CRM_API_AllModulesUrl + "/" + CRM_NewAccountModuleName +"/";
@@ -57,27 +62,26 @@ public class SignupController {
 
         //first control if the provided string is a valid email address format
         // is email address not empty
+
         if (emailAddress.isEmpty()) {
-            return ResponseEntity
-                    .status(HttpStatus.BAD_REQUEST)
-                    .body("Email Address field cannot be empty.");
+            response.setMessage(response.getMessage()+"Email Address field cannot be empty."+"\n");
         }
         if (firstName.isEmpty()) {
-            return ResponseEntity
-                    .status(HttpStatus.BAD_REQUEST)
-                    .body("First Name field cannot be empty.");
+            response.setMessage(response.getMessage()+"First Name field cannot be empty."+"\n");
         }
-
         if (lastName.isEmpty()) {
-            return ResponseEntity
-                    .status(HttpStatus.BAD_REQUEST)
-                    .body("Last Name field cannot be empty.");
+            response.setMessage(response.getMessage()+"Last Name field cannot be empty."+"\n");
         }
         // Is email containing alphanumeric characters, contains '@', dot, and a domain
         if (!emailAddress.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
+            response.setMessage(response.getMessage()+"Please provide a valid Email Address."+"\n");
+        }
+
+        // if response message is not empty, return a bad request response
+        if(!Objects.equals(response.getMessage(), "")) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
-                    .body("Please provide a valid Email Address.");
+                    .body(new Gson().toJson(response));
         }
 
         // get the list of email addresses that are already used in the CRM from the CRM API
@@ -86,12 +90,12 @@ public class SignupController {
         try {
             token = authentication.getAuthenticationToken();
         } catch (Exception e) {
-            String message = "Error while fetching token: ";
-            String messageAndException = message + e.getMessage();
-            System.out.println(messageAndException);
+            response.setMessage("Error while fetching token: " + e.getMessage());
+
+            System.out.println(response.getMessage());
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(messageAndException);
+                    .body(new Gson().toJson(response));
         }
 
         // Fetch the account information from CRM to see if the email address is already used for another ACCOUNT
@@ -100,23 +104,30 @@ public class SignupController {
             getAllAccountsURL = getAllAccountsURL + "?filter[email1][eq]="+ emailAddress;
             System.out.println("getAllAccountsURL: " + getAllAccountsURL);
             String accountsWithSameEmailAddress = HttpRequest.get(getAllAccountsURL, token);
-            Gson gson = new Gson();
-            CrmModuleQueryResultMany CrmModuleQueryResultMany = gson.fromJson(accountsWithSameEmailAddress, CrmModuleQueryResultMany.class);
+
+            CrmModuleQueryResultMany CrmModuleQueryResultMany = new Gson().fromJson(
+                    accountsWithSameEmailAddress, CrmModuleQueryResultMany.class
+            );
             if(CrmModuleQueryResultMany.data.length == 0) {
                 System.out.println("No account found with the provided email address.");
             } else {
-                System.out.println("Found " + CrmModuleQueryResultMany.data.length + " accounts with the provided email address.");
+                System.out.println("Found " + CrmModuleQueryResultMany.data.length +
+                        " accounts with the provided email address.");
+                response.setMessage(
+                        "A signup request is already registered for this email address. \n" +
+                                "Please check your mailbox to verify your email address."
+                );
                 return ResponseEntity
                         .status(HttpStatus.BAD_REQUEST)
-                        .body("A signup request is already registered for this email address. Please verify your email address.");
+                        .body(new Gson().toJson(response));
             }
         } catch (Exception e) {
             String message = "Error while fetching the new Account info from CRM: ";
-            String messageAndException = message + e.getMessage();
-            System.out.println(messageAndException);
+            response.setMessage(message + e.getMessage());
+            System.out.println(response.getMessage());
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(messageAndException);
+                    .body(new Gson().toJson(response));
         }
 
         // Fetch the users information from CRM to see if the email address is already used by a USER (formerly we controlled only Accounts)
@@ -124,24 +135,26 @@ public class SignupController {
             String getAllAccountsURL = CRM_API_ServerUrl + CRM_API_AllModulesUrl+ "/Users";
             getAllAccountsURL = getAllAccountsURL + "?filter[email1][eq]="+ emailAddress;
             String usersWithSameEmailAddress = HttpRequest.get(getAllAccountsURL, token);
-            Gson gson = new Gson();
-            CrmModuleQueryResultMany CrmModuleQueryResultMany = gson.fromJson(usersWithSameEmailAddress, CrmModuleQueryResultMany.class);
+            CrmModuleQueryResultMany CrmModuleQueryResultMany = new Gson().fromJson(
+                    usersWithSameEmailAddress, CrmModuleQueryResultMany.class
+            );
             if(CrmModuleQueryResultMany.data.length == 0) {
                 System.out.println("No user found with the provided email address.");
             } else {
                 System.out.println("Found " + CrmModuleQueryResultMany.data.length + " accounts with the provided email address.");
                 System.out.println("accountId: " + CrmModuleQueryResultMany.data[0].id);
+                response.setMessage("The email address is already used for another user.");
                 return ResponseEntity
                         .status(HttpStatus.BAD_REQUEST)
-                        .body("The email address is already used for another user.");
+                        .body(new Gson().toJson(response));
             }
         } catch (Exception e) {
-            String message = "Error while fetching the new User info from CRM: ";
-            String messageAndException = message + e.getMessage();
-            System.out.println(messageAndException);
+            response.setMessage("Error while fetching the new User info from CRM: " + e.getMessage());
+
+            System.out.println(response.getMessage());
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(messageAndException);
+                    .body(new Gson().toJson(response));
         }
 
         // If the email address is not used for another account, register a new account
@@ -156,19 +169,20 @@ public class SignupController {
             System.out.println("jsonBody: " + jsonBody);
             String signupResponse = HttpRequest.post(registerNewAccountURL, jsonBody, token);
 
-
+            response.setMessage(
+                    "The account is created. Please Check your mailbox to verify your email address."
+            );
             return ResponseEntity
                     .status(HttpStatus.CREATED)
-                    .body("The account is created. Please verify your email address.");
+                    .body(new Gson().toJson(response));
 
 
         } catch (Exception e) {
-            String message = "Error while registering the new account: ";
-            String messageAndException = message + e.getMessage();
-            System.out.println(messageAndException);
+            response.setMessage("Error while registering the new account: " + e.getMessage());
+            System.out.println(response.getMessage());
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(messageAndException);
+                    .body(new Gson().toJson(response));
         }
     }
 

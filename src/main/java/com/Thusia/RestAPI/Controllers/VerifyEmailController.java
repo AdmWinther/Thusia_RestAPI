@@ -115,7 +115,7 @@ public class VerifyEmailController {
             String email1 = accountAttributes.email1;
             String fullName = accountAttributes.name;
             String password = accountAttributes.industry; // The industry field is used to store the password
-            JoomlaApiNewUserRequestBody joomlaUser = new JoomlaApiNewUserRequestBody(email1, fullName, password);
+            JoomlaApiNewUserRequestBody joomlaUser = new JoomlaApiNewUserRequestBody(email1, password, fullName);
 
             Gson gson = new Gson();
             String jsonBody = gson.toJson(joomlaUser);
