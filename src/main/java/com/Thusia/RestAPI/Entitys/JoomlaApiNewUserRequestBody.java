@@ -43,6 +43,7 @@ public class JoomlaApiNewUserRequestBody {
         this.requireReset = "0"; // Default value for requireReset
         this.resetCount = "0"; // Default value for resetCount
         this.username = emailAddress;
+        this.sendEmail = "1";
     }
     // Getters and Setters
 
