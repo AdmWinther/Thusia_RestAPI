@@ -14,7 +14,9 @@ public class CreateAccountAttributes { //implements ICrmModuleAttributes {
         //So we need to concatenate firstName and lastName with a separator.
         this.name = firstName + " " + last_name ; //This is a concatenation of first_name and last_name.
         this.email1 = emailAddress;
-        //The industry field is used to store the password. Later when Account is converted to User, the password will be used to create the user.
+        //The industry field is used to store the password.
+        // Later when Account Email Address is verified, the password will be used to create a user in Joomla Frontend.
+        // Password is stored hashed and we received the hashed password from Joomla.
         this.industry = password;
         //generate a random 6 digit code and store it in sic_code
         this.sic_code = String.valueOf((int) (Math.random() * 900000) + 100000);

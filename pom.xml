@@ -121,6 +121,7 @@
 	</dependencies>
 
 	<build>
+        <finalName>ThusiaRestApi</finalName>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>

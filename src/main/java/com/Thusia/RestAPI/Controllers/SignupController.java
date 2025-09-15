@@ -25,17 +25,17 @@ public class SignupController {
     @Value("${CRM_API_AllModulesUrl}")
     private String CRM_API_AllModulesUrl;
 
-    @Value("${FRONT_baseUrl}")
+    @Value("${CRM_NewAccountModuleName}")
     private String CRM_NewAccountModuleName;
 
-    @Value("${FRONT_baseUrl}")
-    private String FRONT_baseUrl;
+    @Value("${JOOMLA_DOMAIN}")
+    private String joomlaDomain;
 
     @Autowired
     private Authentication authentication;
 
     //Solve the CORS issue. I need to add this to allow the frontend to access the backend.
-    @CrossOrigin(origins = "https://www.awin.dk")
+    @CrossOrigin(origins = "${JOOMLA_DOMAIN}")
     @PostMapping("")
     //Receive the email address and full name from the header
     public ResponseEntity<String> checkIfEmailUsedForAnotherAccount(@RequestBody SignupRequestBody signupRequestBody) {
@@ -53,7 +53,8 @@ public class SignupController {
         String lastName = signupRequestBody.getLastName();
         System.out.println("First name: " + lastName);
 
-        // The industry field is used to store the password (unhashed).
+        // The industry field is used to store the password.
+        // Password is received in hashed form from Joomla.
         String password= signupRequestBody.getPassword();
         System.out.println("Password Un-hash: " + password);
 
