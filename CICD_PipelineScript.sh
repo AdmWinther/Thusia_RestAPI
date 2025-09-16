@@ -20,3 +20,6 @@ docker build -t thusia_rest_api:latest .
 
 # Send the file to AWS S3 bucket
 aws s3 cp target/ThusiaRestApi.jar s3://james.ec2.bucket/Rest_API_JARs/ThusiaRestApi.jar
+
+# Send the Dockerfile to AWS S3 bucket
+aws s3 cp Dockerfile s3://james.ec2.bucket/Rest_API_JARs/Dockerfile
