@@ -1,10 +1,11 @@
 package com.Thusia.RestAPI.Toolbox.HttpTools;
 
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.Arrays;
-import java.util.List;
 
 public class HttpRequest {
     // This class is a placeholder for HTTP GET requests.
@@ -192,7 +193,7 @@ public class HttpRequest {
                 return responseBody.toString();
             } else {
                 //Throw an exception if the response code is not OK or NO_CONTENT
-                throw new Exception("POST request failed, HttpRequest.java line 191. ResponseCode: " + responseCode + " " + connection.getResponseMessage());
+                throw new Exception("POST request failed, HttpRequest.java line 196. ResponseCode: " + responseCode + " " + connection.getResponseMessage());
 //                System.out.println("{\"Error\": \"POST request failed, HttpRequest.java line 101. ResponseCode: "+responseCode + " " + connection.getResponseMessage()+"\"}");
 //                return ("{\"Error\": \"POST request failed, HttpRequest.java line 101. ResponseCode: "+responseCode + " " + connection.getResponseMessage()+"\"}");
             }
@@ -200,7 +201,7 @@ public class HttpRequest {
         } catch (Exception e) {
             System.out.println(e.getMessage());
             e.printStackTrace();
-            throw new RuntimeException("POST request failed. HttpRequest.java line 198. Error Message: " + e.getMessage());
+            throw new RuntimeException("POST request failed. HttpRequest.java line 204. Error Message: " + e.getMessage());
 //            return ("{\"Error\": \"POST request failed. HttpRequest.java line 106. Error Message: " + e.getMessage() + "\"}");
         }
     }

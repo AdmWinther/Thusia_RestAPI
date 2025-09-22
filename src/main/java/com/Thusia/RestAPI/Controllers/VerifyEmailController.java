@@ -155,7 +155,7 @@ public class VerifyEmailController {
 
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body("Verification is Ok. User is created and Account is deleted.");
+                .body("Verification is Ok. User is created in Joomla.");
     }
 
 }

@@ -23,7 +23,7 @@ public class JoomlaApiNewUserRequestBody {
 
     // Default constructor
     public JoomlaApiNewUserRequestBody(String emailAddress, String password, String fullname) {
-        this.block = "0"; // Default value for block
+        this.block = "0"; // Default value for block, 1 means blocked(inactive), 0 means active
         this.email = emailAddress;
         this.groups = List.of("2");
         this.id = "0"; // Default value for id
