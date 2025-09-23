@@ -196,6 +196,7 @@ public class SignupController {
             response.setMessage(
                     "The account is created. Please Check your mailbox to verify your email address. Please note that the email will be sent from amazonses.com domain."
             );
+            System.out.println("Account created successfully in CRM.");
             return ResponseEntity
                     .status(HttpStatus.CREATED)
                     .body(new Gson().toJson(response));

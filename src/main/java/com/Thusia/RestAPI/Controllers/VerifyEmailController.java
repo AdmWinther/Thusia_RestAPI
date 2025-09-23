@@ -48,6 +48,7 @@ public class VerifyEmailController {
 
     @GetMapping("")
     public ResponseEntity<String> verifyEmail(@RequestParam String userId, @RequestParam String code) {
+        System.out.println("VerifyEmailController: userId: " + userId + ", code: " + code);
         String url = CRM_API_ServerUrl + CRM_API_AllModulesUrl + "/" + CRM_NewAccountModuleName +"/" + userId;
         String token;
         CrmModuleQueryResultItem crmModuleQueryResultItem;
@@ -58,7 +59,9 @@ public class VerifyEmailController {
         // Fetch the authentication token
         try {
             token = authentication.getAuthenticationToken();
+            System.out.println("Token fetched successfully.");
         } catch (Exception e) {
+            System.out.println("Error while fetching token");
             String message = "Error while fetching token: ";
             String messageAndException = message + e.getMessage();
             System.out.println(messageAndException);
@@ -69,6 +72,7 @@ public class VerifyEmailController {
 
         // Fetch the account information from CRM
         try {
+            System.out.println("Fetching account info from CRM for Account_ID: " + userId);
             String responseJson = HttpRequest.get(url, token);
             Gson gson = new Gson();
             // Deserialize the JSON response into CrmModuleQueryResultSingle
@@ -80,7 +84,9 @@ public class VerifyEmailController {
             crmModuleQueryResultItem = crmModuleQueryResultSingle.data;
             accountAttributes = (CrmAccountAttributes) crmModuleQueryResultItem.attributes;
             verificationCodeFromResponse = accountAttributes.sic_code;
+            System.out.println("Account info fetched successfully from CRM.");
         } catch (Exception e) {
+            System.out.println("Error while fetching the new account info from CRM: ");
             String message = "Error while fetching the new account info from CRM: ";
             String messageAndException = message + e.getMessage();
             System.out.println(messageAndException);
@@ -93,9 +99,11 @@ public class VerifyEmailController {
         //UPDATE1: CREATE A USER IN JOOMLA FROM THE ACCOUNT INFORMATION
         //UPDATE2: Change the account type to customer.
         try {
+            System.out.println("Verifying the code for Account_ID: " + userId);
             if(code.equalsIgnoreCase(verificationCodeFromResponse)) {
                 System.out.println("Account_ID and Code are correct for Account_ID: " + userId);
             } else {
+                System.out.println("Either Code or Account_ID is incorrect for Account_ID: " + userId);
                 return ResponseEntity
                         .status(HttpStatus.BAD_REQUEST)
                         .body("Either Code or Account_ID is incorrect.");
@@ -110,6 +118,7 @@ public class VerifyEmailController {
         //Make a new user from the account information in Joomla
         //TODO: Create a user in Joomla from the account information
         try {
+            System.out.println("Creating a new user in Joomla from the account information for Account_ID: " + userId);
             String createUserUrl = JOOMLA_DOMAIN + JOOMLA_API_BASE_URL + JOOMLA_API_USERS;
             // Copy the required attributes from the account to the user
             String email1 = accountAttributes.email1;
