@@ -32,37 +32,37 @@ public class NewMailboxController {
     @Value("${NEW_EMAIL_REQUEST_SECRET_KEY}")
     private String NEW_EMAIL_REQUEST_SECRET_KEY;
 
-    @Autowired
-    private SignatureCheck signatureCheck;
+//    @Autowired
+//    private SignatureCheck signatureCheck;
 
     @Autowired
     private CrmAccount crmAccount;
 
-    @PostMapping("")
-        public ResponseEntity<String> createNewMailbox(@RequestHeader("X-Signature") String signature, @RequestBody NewEmailRequestBody requestBody) {
-        SimpleResponseMessage response = new SimpleResponseMessage("");
-
-        // Verify if the request is from a trusted source
-        if(!signatureCheck.isRequestFromTrustedSource(signature, requestBody)) {
-            response.setMessage("Not authorised.");
-            return ResponseEntity
-                    .status(HttpStatus.UNAUTHORIZED)
-                    .body(new Gson().toJson(response));
-        }
-
-        System.out.println("Request is from a trusted source.");
-        // Get the user account ID from CRM based on the username
-        String crmAccountId = crmAccount.getAccountId(requestBody.getUsername());
-        System.out.println("CRM Account ID: " + crmAccountId);
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(new Gson().toJson(response));
-
-        //#################################The request is comming from a trusted source#################################
-        //todo: each user should have a limit number of email requests, it must be controlled with CRM.
-
-
-        //make the JSON for adding a new
-
-    }
+//    @PostMapping("")
+//        public ResponseEntity<String> createNewMailbox(@RequestHeader("X-Signature") String signature, @RequestBody NewEmailRequestBody requestBody) {
+//        SimpleResponseMessage response = new SimpleResponseMessage("");
+//
+//        // Verify if the request is from a trusted source
+//        if(!signatureCheck.isRequestFromTrustedSource(signature, requestBody)) {
+//            response.setMessage("Not authorised.");
+//            return ResponseEntity
+//                    .status(HttpStatus.UNAUTHORIZED)
+//                    .body(new Gson().toJson(response));
+//        }
+//
+//        System.out.println("Request is from a trusted source.");
+//        // Get the user account ID from CRM based on the username
+//        String crmAccountId = crmAccount.getAccountId(requestBody.getUsername());
+//        System.out.println("CRM Account ID: " + crmAccountId);
+//        return ResponseEntity
+//                .status(HttpStatus.OK)
+//                .body(new Gson().toJson(response));
+//
+//        //#################################The request is comming from a trusted source#################################
+//        //todo: each user should have a limit number of email requests, it must be controlled with CRM.
+//
+//
+//        //make the JSON for adding a new
+//
+//    }
 }
