@@ -50,19 +50,19 @@ jobs:
           docker push ${{ secrets.DOCKERHUB_USERNAME }}/thusia-restapi:latest
 
   # The deployment job connects to the server via SSH and updates the running Docker container
-#  deploy:
-#    runs-on: ubuntu-latest
-#    needs: build
-#    steps:
-#      - name: SSH into server and update container
-#        uses: appleboy/ssh-action@v0.1.10
-#        with:
-#          host: ${{ secrets.SERVER_HOST }}
-#          username: ${{ secrets.SERVER_USER }}
-#          key: ${{ secrets.SERVER_SSH_KEY }}
-#          #todo: stop the container and rename the old image before downloading the new one. (do not remove the old one yet, in case the new one fails)
-#          script: |
-#            docker pull ${{ secrets.DOCKERHUB_USERNAME }}/thusia-rest-api:latest
-#            docker stop back || true
-#            docker rm back || true
-#            docker-compose up back -d
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: SSH into server and update container
+        uses: appleboy/ssh-action@v0.1.10
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          #todo: stop the container and rename the old image before downloading the new one. (do not remove the old one yet, in case the new one fails)
+          script: |
+            docker pull ${{ secrets.DOCKERHUB_USERNAME }}/thusia-restapi:latest
+            docker stop back || true
+            docker rm back || true
+            docker-compose up back -d
