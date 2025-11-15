@@ -42,7 +42,6 @@ public class SignupController {
     public ResponseEntity<String> checkIfEmailUsedForAnotherAccount(@RequestBody SignupRequestBody signupRequestBody) {
 
         System.out.println("Signup is called.");
-
         SimpleResponseMessage response = new SimpleResponseMessage("");
 
         String emailAddress = signupRequestBody.getEmailAddress();

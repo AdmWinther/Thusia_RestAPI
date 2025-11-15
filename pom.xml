@@ -27,21 +27,14 @@
 		<url/>
 	</scm>
 	<properties>
-		<java.version>21</java.version>
+		<java.version>17</java.version>
 <!--		<spring-ai.version>1.0.0-M6</spring-ai.version>-->
 	</properties>
 	<dependencies>
-
-
-<!--		<dependency>-->
-<!--			<groupId>org.springframework.boot</groupId>-->
-<!--			<artifactId>spring-boot-starter-data-jpa</artifactId>-->
-<!--		</dependency>-->
-
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-web</artifactId>
-		</dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
 
 		<dependency>
 			<groupId>org.mariadb.jdbc</groupId>
@@ -49,11 +42,11 @@
 			<version>3.4.1</version>
 		</dependency>
 
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-test</artifactId>
-			<scope>test</scope>
-		</dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
 
 <!--		This dependency is used for JSON serialization and deserialization-->
 		<dependency>
@@ -67,41 +60,14 @@
 			<artifactId>jaxb-api</artifactId>
 			<version>2.3.1</version>
 		</dependency>
+<!--        I need this to make the HMAC-SHA256 x-signature to verify the requests comming from Joomla.-->
+        <!-- https://mvnrepository.com/artifact/commons-codec/commons-codec -->
+        <dependency>
+            <groupId>commons-codec</groupId>
+            <artifactId>commons-codec</artifactId>
+            <version>1.19.0</version>
+        </dependency>
 
-
-		<!--I need this to call AWS services. First time I use it for making Email Identity on AWS SES-->
-<!--		<dependency>-->
-<!--			<groupId>com.amazonaws</groupId>-->
-<!--			<artifactId>aws-java-sdk-ses</artifactId>-->
-<!--			<version>1.11.1000</version>-->
-<!--		</dependency>-->
-
-
-		<!-- Entity copy  -->
-<!--        <dependency>-->
-<!--            <groupId>org.jooq</groupId>-->
-<!--            <artifactId>jooq</artifactId>-->
-<!--            <version>3.16.0</version> &lt;!&ndash; Check for the latest version &ndash;&gt;-->
-<!--        </dependency>-->
-<!--        <dependency>-->
-<!--            <groupId>org.jooq</groupId>-->
-<!--            <artifactId>jooq-codegen</artifactId>-->
-<!--            <version>3.16.0</version> &lt;!&ndash; Check for the latest version &ndash;&gt;-->
-<!--        </dependency>-->
-
-		<!--		<dependency>-->
-		<!--			<groupId>org.springframework.data</groupId>-->
-		<!--			<artifactId>spring-data-jpa</artifactId>-->
-		<!--		</dependency>-->
-
-
-<!--		<dependency>-->
-<!--			<groupId>software.amazon.awssdk</groupId>-->
-<!--			<artifactId>bom</artifactId>-->
-<!--			<version>2.32.4</version>-->
-<!--			<type>pom</type>-->
-<!--			<scope>import</scope>-->
-<!--		</dependency>-->
 		<dependency>
 			<groupId>software.amazon.awssdk</groupId>
 			<artifactId>ses</artifactId>
