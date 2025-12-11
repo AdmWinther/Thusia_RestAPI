@@ -27,7 +27,7 @@ public class CrmAccount {
 
     public String getAccountId(String username) {
         // Logic to get account ID from CRM using the username
-        String getAllAccountsWithThisUsernameURL = CRM_API_ServerUrl + CRM_API_AllModulesUrl+ "/" +
+        String getAllAccountsWithThisUsernameURL = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl+ "/" +
                 CRM_NewAccountModuleName + "?filter[email1][eq]="+ username;
         System.out.println("getAllAccountsURL: " + getAllAccountsWithThisUsernameURL);
 

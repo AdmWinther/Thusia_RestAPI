@@ -1,6 +1,10 @@
 # **Issue**:
+Error Message: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target or
+
+This error means your Spring Boot application doesn't trust the SSL certificate of the server it's trying to connect to.
 
 I needed to fetch data from a test API endpoint but JAVA caould not verify the SSL certificate.
+it also happened when backend was trying to fetch user data from SuiteCRM API.
 I had to add the SSL certificate to the Java keystore.
 Solution:
 Java that is run via IntelliJ keeps the keystore at C:\Users\Hossien\.jdks\openjdk-22.0.2\lib\security.
@@ -8,6 +12,13 @@ I had to add the certificate to the keystore using the following command:
 ```
 keytool -importcert -file myCA.crt -alias myCA -keystore "C:\Users\Hossien\.jdks\openjdk-22.0.2\lib\security\cacerts" -storepass changeit
 ```
+
+in docker image, I need to use the following command:
+```
+keytool -import -trustcacerts -alias myserver -file /certificates/fullchain.pem -cacerts -storepass changeit -noprompt
+```
+IMPORTANT: for docker image, you need to restart the container after adding the certificate to the keystore.
+
 But before it, I had to export the certificate from the browser. You can find how to do it by just googling.
 
 # **HTTP vs HTTPs**:

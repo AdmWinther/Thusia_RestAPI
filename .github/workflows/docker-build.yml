@@ -63,6 +63,6 @@ jobs:
           #todo: stop the container and rename the old image before downloading the new one. (do not remove the old one yet, in case the new one fails)
           script: |
             docker pull ${{ secrets.DOCKERHUB_USERNAME }}/thusia-restapi:latest
-            docker stop back || true
-            docker rm back || true
-            docker-compose up back -d
+            docker stop rest || true
+            docker rm rest || true
+            docker-compose up rest -d

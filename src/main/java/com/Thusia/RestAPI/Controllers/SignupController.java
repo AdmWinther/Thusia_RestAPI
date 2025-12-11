@@ -58,7 +58,7 @@ public class SignupController {
         String password= signupRequestBody.getPassword();
         System.out.println("Password Un-hash: " + password);
 
-        String url = CRM_API_ServerUrl + CRM_API_AllModulesUrl + "/" + CRM_NewAccountModuleName +"/";
+        String url = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl + "/" + CRM_NewAccountModuleName +"/";
         String token;
 
         //first control if the provided string is a valid email address format
@@ -85,6 +85,8 @@ public class SignupController {
                     .body(new Gson().toJson(response));
         }
 
+        System.out.println("Email address, first name and last name and password format is correct.");
+
         // get the list of email addresses that are already used in the CRM from the CRM API
         // One must control both users and accounts.
         // Fetch the authentication token
@@ -101,7 +103,7 @@ public class SignupController {
 
         // Fetch the account information from CRM to see if the email address is already used for another ACCOUNT
         try {
-            String getAllAccountsURL = CRM_API_ServerUrl + CRM_API_AllModulesUrl+ "/Accounts";
+            String getAllAccountsURL = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl+ "/Accounts";
             getAllAccountsURL = getAllAccountsURL + "?filter[email1][eq]="+ emailAddress;
             System.out.println("getAllAccountsURL: " + getAllAccountsURL);
             String accountsWithSameEmailAddress = HttpRequest.get(getAllAccountsURL, token);
@@ -133,7 +135,7 @@ public class SignupController {
 
         // Fetch the users information from CRM to see if the email address is already used by a USER (formerly we controlled only Accounts)
         try {
-            String getAllAccountsURL = CRM_API_ServerUrl + CRM_API_AllModulesUrl+ "/Users";
+            String getAllAccountsURL = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl+ "/Users";
             getAllAccountsURL = getAllAccountsURL + "?filter[email1][eq]="+ emailAddress;
             String usersWithSameEmailAddress = HttpRequest.get(getAllAccountsURL, token);
             CrmModuleQueryResultMany CrmModuleQueryResultMany = new Gson().fromJson(
@@ -160,7 +162,7 @@ public class SignupController {
 
         // If the email address is not used for another account, register a new account
         try {
-            String registerNewAccountURL = CRM_API_ServerUrl + CRM_API_AllModulesUrl;
+            String registerNewAccountURL = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl;
             CreateAccountAttributes attributes = new CreateAccountAttributes(firstName, lastName, emailAddress, password);
             CrmModuleQueryResultItem signupBody = new CrmModuleQueryResultItem("Accounts", attributes);
             CrmModuleQueryResultSingle crmModuleQueryResultSingle = new CrmModuleQueryResultSingle(signupBody);

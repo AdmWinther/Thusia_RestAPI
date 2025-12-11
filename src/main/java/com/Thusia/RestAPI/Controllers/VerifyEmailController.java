@@ -49,7 +49,7 @@ public class VerifyEmailController {
     @GetMapping("")
     public ResponseEntity<String> verifyEmail(@RequestParam String userId, @RequestParam String code) {
         System.out.println("VerifyEmailController: userId: " + userId + ", code: " + code);
-        String url = CRM_API_ServerUrl + CRM_API_AllModulesUrl + "/" + CRM_NewAccountModuleName +"/" + userId;
+        String url = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl + "/" + CRM_NewAccountModuleName +"/" + userId;
         String token;
         CrmModuleQueryResultItem crmModuleQueryResultItem;
         CrmAccountAttributes accountAttributes;
@@ -147,7 +147,7 @@ public class VerifyEmailController {
 
         // Change the account type to customer
         try {
-            String updateAccountUrl = CRM_API_ServerUrl + CRM_API_AllModulesUrl;
+            String updateAccountUrl = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl;
             UpdateAccountAttributes attributes = new UpdateAccountAttributes();
             UpdateAccountTotal updateBody = new UpdateAccountTotal(CRM_NewAccountModuleName, userId, attributes);
 
