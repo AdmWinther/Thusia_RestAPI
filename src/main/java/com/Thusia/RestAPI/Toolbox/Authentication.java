@@ -22,7 +22,7 @@ public class Authentication {
 
     public String getAuthenticationToken() {
 
-        String url = CRM_API_ServerUrl + CRM_API_AuthenticationUrl;
+        String url = CRM_API_ServerUrl + "/" + CRM_API_AuthenticationUrl;
         String jsonBody = "{\"grant_type\":\"client_credentials\", \"client_id\":\""+CRM_API_AuthenticationClientId+"\", \"client_secret\":\""+CRM_API_AuthenticationClientSecret+"\"}";
         String authenticationResponse = HttpRequest.post(url, jsonBody, "");
 
