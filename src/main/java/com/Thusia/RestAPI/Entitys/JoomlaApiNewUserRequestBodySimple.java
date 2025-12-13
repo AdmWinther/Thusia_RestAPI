@@ -2,7 +2,7 @@ package com.Thusia.RestAPI.Entitys;
 
 public class JoomlaApiNewUserRequestBodySimple {
     //an array of strings named groups
-    private String[] groups = {"2"};
+    listList<String> groups = Arrays.asList("2");
     private String email;
     private String name;
     private String password;

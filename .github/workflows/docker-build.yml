@@ -66,3 +66,5 @@ jobs:
             docker stop rest || true
             docker rm rest || true
             docker-compose up rest -d
+            docker exec rest bash -c "keytool -import -trustcacerts -alias myserver -file /certificates/fullchain.pem -cacerts -storepass changeit -noprompt"
+            docker restart rest
