@@ -1,8 +1,11 @@
 package com.Thusia.RestAPI.Entitys;
 
+import java.util.Arrays;
+import java.util.List;
+
 public class JoomlaApiNewUserRequestBodySimple {
     //an array of strings named groups
-    listList<String> groups = Arrays.asList("2");
+    List<String> groups = Arrays.asList("2");
     private String email;
     private String name;
     private String password;
