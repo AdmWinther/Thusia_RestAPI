@@ -90,10 +90,10 @@ public class VerifyEmailController {
             Gson gson = new GsonBuilder()
                     .registerTypeAdapter(CrmModuleQueryResultItem.class, new CrmModuleQueryResultItemDeserializer())
                     .create();
-            CrmModuleQueryResultMany crmModuleQueryResultMany = gson.fromJson(responseJson, CrmModuleQueryResultMany.class);
+            CrmModuleQueryResultSingle crmModuleQueryResultSingle = gson.fromJson(responseJson, CrmModuleQueryResultSingle.class);
 
-            crmModuleQueryResultItem = crmModuleQueryResultMany.data[0];
-            accountAttributes = (CrmAccountAttributes) crmModuleQueryResultItem.attributes;
+            CrmModuleQueryResultItem account= crmModuleQueryResultSingle.data;
+            accountAttributes = (CrmAccountAttributes) account.attributes;
             verificationCodeFromResponse = accountAttributes.sic_code;
             System.out.println("Account info fetched successfully from CRM.");
         } catch (Exception e) {

@@ -99,7 +99,7 @@ public class CrmAccountAgent {
             //Make the attribute
             CrmAccountMaskEmailsUpdate updatedEmailListAttribute = new CrmAccountMaskEmailsUpdate(newEmails);
             CrmModuleQueryResultItem updateAccountItem = new CrmModuleQueryResultItem(crmAccountId, updatedEmailListAttribute);
-            CrmUpdateAccount crmUpdateAccount = new CrmUpdateAccount(updateAccountItem);
+            CrmModuleQueryResultSingle crmUpdateAccount = new CrmModuleQueryResultSingle(updateAccountItem);
 
             String token = authentication.getAuthenticationToken();
             Gson gson = new Gson();
