@@ -86,8 +86,8 @@ public class VerifyEmailController {
             verificationCodeFromResponse = accountAttributes.sic_code;
             System.out.println("Account info fetched successfully from CRM.");
         } catch (Exception e) {
-            System.out.println("Error while fetching the new account info from CRM: ");
-            String message = "Error while fetching the new account info from CRM: ";
+            String message = "Error while fetching the new account info from CRM: (L89@VerifyEmailController)";
+            System.out.println(message);
             String messageAndException = message + e.getMessage();
             System.out.println(messageAndException);
             return ResponseEntity

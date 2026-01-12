@@ -125,7 +125,7 @@ public class SignupController {
                         .body(new Gson().toJson(response));
             }
         } catch (Exception e) {
-            String message = "Error while fetching the new Account info from CRM: ";
+            String message = "Error while fetching the new Account info from CRM: (L128@SingupController)";
             response.setMessage(message + e.getMessage());
             System.out.println(response.getMessage());
             return ResponseEntity
