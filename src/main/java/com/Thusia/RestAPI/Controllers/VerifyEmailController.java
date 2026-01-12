@@ -3,6 +3,8 @@ package com.Thusia.RestAPI.Controllers;
 
 import com.Thusia.RestAPI.Entitys.*;
 import com.Thusia.RestAPI.Toolbox.Authentication;
+import com.Thusia.RestAPI.Toolbox.CrmModuleQueryResultItemDeserializer;
+import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -74,14 +76,23 @@ public class VerifyEmailController {
         try {
             System.out.println("Fetching account info from CRM for Account_ID: " + userId);
             String responseJson = HttpRequest.get(url, token);
-            Gson gson = new Gson();
-            // Deserialize the JSON response into CrmModuleQueryResultSingle
-            //because CrmModuleQueryResultSingle is a generic class, we need to specify the type
-            Type type = new TypeToken<CrmModuleQueryResultSingle<CrmAccountAttributes>>() {}.getType();
+            //#########################
+//            Gson gson = new Gson();
+//            // Deserialize the JSON response into CrmModuleQueryResultSingle
+//            //because CrmModuleQueryResultSingle is a generic class, we need to specify the type
+//            Type type = new TypeToken<CrmModuleQueryResultSingle<CrmAccountAttributes>>() {}.getType();
+//
+//            CrmModuleQueryResultSingle<CrmAccountAttributes> crmModuleQueryResultSingle =
+//                    gson.fromJson(responseJson, type);
+            //######################
+            // Create Gson with the custom deserializer
+            System.out.println("responseJson L89@VerifyEmailController: " + responseJson);
+            Gson gson = new GsonBuilder()
+                    .registerTypeAdapter(CrmModuleQueryResultItem.class, new CrmModuleQueryResultItemDeserializer())
+                    .create();
+            CrmModuleQueryResultMany crmModuleQueryResultMany = gson.fromJson(responseJson, CrmModuleQueryResultMany.class);
 
-            CrmModuleQueryResultSingle<CrmAccountAttributes> crmModuleQueryResultSingle =
-                    gson.fromJson(responseJson, type);
-            crmModuleQueryResultItem = crmModuleQueryResultSingle.data;
+            crmModuleQueryResultItem = crmModuleQueryResultMany.data[0];
             accountAttributes = (CrmAccountAttributes) crmModuleQueryResultItem.attributes;
             verificationCodeFromResponse = accountAttributes.sic_code;
             System.out.println("Account info fetched successfully from CRM.");

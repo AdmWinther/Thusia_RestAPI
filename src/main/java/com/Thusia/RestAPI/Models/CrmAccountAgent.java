@@ -47,8 +47,6 @@ public class CrmAccountAgent {
         System.out.println("String for accounts With Same Email Address: ");
         System.out.println(accountsWithSameEmailAddress);
 
-        System.out.println("#####################################BEFORE");
-
         // Create Gson with the custom deserializer
         Gson gson = new GsonBuilder()
                 .registerTypeAdapter(CrmModuleQueryResultItem.class, new CrmModuleQueryResultItemDeserializer())
