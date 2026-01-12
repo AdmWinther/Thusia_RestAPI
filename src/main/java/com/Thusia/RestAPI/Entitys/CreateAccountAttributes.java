@@ -1,12 +1,14 @@
 package com.Thusia.RestAPI.Entitys;
 
-public class CreateAccountAttributes { //implements ICrmModuleAttributes {
+public class CreateAccountAttributes implements ICrmModuleAttributes {
     //Because this class is supposed to be sent to CRM and CRM nameing convention is different, we need to comply with PHP naming convention.
     //Therefore instead of firstName and lastName, we use first_name for example.
     public String name;
     public String email1;
     public String industry;
     public String sic_code; // sic_code is used to store the email verification code.
+    public String rating;
+    public String ownership;
 
     public CreateAccountAttributes(String firstName, String last_name, String emailAddress, String password) {
 
@@ -20,5 +22,8 @@ public class CreateAccountAttributes { //implements ICrmModuleAttributes {
         this.industry = password;
         //generate a random 6 digit code and store it in sic_code
         this.sic_code = String.valueOf((int) (Math.random() * 900000) + 100000);
+
+        rating = "0";
+        ownership = "";
     }
 }

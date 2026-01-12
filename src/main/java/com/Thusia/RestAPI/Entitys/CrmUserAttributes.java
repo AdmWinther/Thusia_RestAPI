@@ -1,6 +1,6 @@
 package com.Thusia.RestAPI.Entitys;
 
-public class CrmUserAttributes { // implements ICrmModuleAttributes {
+public class CrmUserAttributes implements ICrmModuleAttributes {
     private String name;
     private String date_entered;
     private String date_modified;

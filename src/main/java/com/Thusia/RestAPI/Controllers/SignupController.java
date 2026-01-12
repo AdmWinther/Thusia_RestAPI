@@ -164,7 +164,7 @@ public class SignupController {
         try {
             String registerNewAccountURL = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl;
             CreateAccountAttributes attributes = new CreateAccountAttributes(firstName, lastName, emailAddress, password);
-            CrmModuleQueryResultItem signupBody = new CrmModuleQueryResultItem("Accounts", attributes);
+            CrmModuleQueryResultItem signupBody = new CrmModuleQueryResultItem(attributes);
             CrmModuleQueryResultSingle crmModuleQueryResultSingle = new CrmModuleQueryResultSingle(signupBody);
 
             Gson gson = new Gson();

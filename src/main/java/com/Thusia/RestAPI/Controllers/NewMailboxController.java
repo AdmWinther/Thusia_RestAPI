@@ -1,8 +1,10 @@
 package com.Thusia.RestAPI.Controllers;
 
+import com.Thusia.RestAPI.Entitys.CrmAccountAttributes;
+import com.Thusia.RestAPI.Entitys.CrmModuleQueryResultItem;
 import com.Thusia.RestAPI.Entitys.NewEmailRequestBody;
 import com.Thusia.RestAPI.Entitys.SimpleResponseMessage;
-import com.Thusia.RestAPI.Models.CrmAccount;
+import com.Thusia.RestAPI.Models.CrmAccountAgent;
 import com.Thusia.RestAPI.Models.SignatureCheck;
 import com.Thusia.RestAPI.Toolbox.Authentication;
 import com.google.gson.Gson;
@@ -36,10 +38,10 @@ public class NewMailboxController {
     private SignatureCheck signatureCheck;
 
     @Autowired
-    private CrmAccount crmAccount;
+    private CrmAccountAgent crmAccountAgent;
 
     @PostMapping("")
-        public ResponseEntity<String> createNewMailbox(@RequestHeader("X-Signature") String signature, @RequestBody NewEmailRequestBody requestBody) {
+    public ResponseEntity<String> createNewMailbox(@RequestHeader("X-Signature") String signature, @RequestBody NewEmailRequestBody requestBody) {
         SimpleResponseMessage response = new SimpleResponseMessage("");
 
         // Verify if the request is from a trusted source
@@ -52,11 +54,19 @@ public class NewMailboxController {
 
         System.out.println("Request is from a trusted source.");
         // Get the user account ID from CRM based on the username
-        String crmAccountId = crmAccount.getAccountId(requestBody.getUsername());
-        System.out.println("CRM Account ID: " + crmAccountId);
+        CrmModuleQueryResultItem crmAccount = crmAccountAgent.getAccountIdAndAttributesByUsername(requestBody.getUsername());
+        System.out.println("returned data (L58@NewMailboxController): " + crmAccount);
+
+        //todo; make sure the email is not registered before.
+
+        //todo; Make sure it is a valid email address
+
+        String result = crmAccountAgent.addNewEmail2Account(crmAccount , requestBody.getRequestedEmail());
+
+        // Make a record and add the email address to the account.
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(new Gson().toJson(response));
+                .body(new Gson().toJson(result));
 
         //#################################The request is comming from a trusted source#################################
         //todo: each user should have a limit number of email requests, it must be controlled with CRM.

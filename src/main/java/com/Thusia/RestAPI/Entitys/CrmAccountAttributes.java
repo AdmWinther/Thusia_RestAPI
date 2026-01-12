@@ -1,6 +1,8 @@
 package com.Thusia.RestAPI.Entitys;
 
-public class CrmAccountAttributes { //implements ICrmModuleAttributes {
+import java.util.Arrays;
+
+public class CrmAccountAttributes implements ICrmModuleAttributes {
     public String name;
     private String date_entered;
     private String date_modified;
@@ -79,4 +81,32 @@ public class CrmAccountAttributes { //implements ICrmModuleAttributes {
     public String jjwg_maps_geocode_status_c;
     public String jjwg_maps_address_c;
     public String jjwg_maps_lng_c;
+
+
+    public String toString() {
+        return "{name: " + this.name + ", deleted: " + this.deleted + ", email1: " + this.email1 + ", campaign_accounts: " + this.campaign_accounts+ ", rating: " + this.rating  + ", Note, there are other attributes but are not printed}";
+    }
+
+    //This method is used to read the emails that are already made for the user.
+    // We store the emails in the property "ownership" of the account. This is a default property and will not require
+    // updating the attributes of account in SuiteCRM.
+    public String[] getCurrentEmails() {
+        String[] maskEmails;
+
+        if (this.ownership == null || this.ownership.isEmpty()) {
+            rating = "0";
+            maskEmails = new String[0];
+            System.out.println("it was empty. L97@CrmAccountAttribute. We return: " + Arrays.toString(maskEmails));
+        } else {
+            maskEmails = this.ownership.split(";");
+            System.out.println("it was NOT empty. line 100 of CrmAccountAttribute.java");
+        }
+
+        if ( !(String.valueOf(maskEmails.length)).equals(this.rating)) {
+            System.out.println("rating = " + this.rating);
+
+            throw new RuntimeException("Ownership of the account is empty but account rating which shows number of emails is equal to 0");
+        }
+        return maskEmails;
+    }
 }
