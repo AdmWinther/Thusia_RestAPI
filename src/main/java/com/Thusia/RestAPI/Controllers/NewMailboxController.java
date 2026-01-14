@@ -5,8 +5,10 @@ import com.Thusia.RestAPI.Entitys.CrmModuleQueryResultItem;
 import com.Thusia.RestAPI.Entitys.NewEmailRequestBody;
 import com.Thusia.RestAPI.Entitys.SimpleResponseMessage;
 import com.Thusia.RestAPI.Models.CrmAccountAgent;
+import com.Thusia.RestAPI.Models.JamesEmailAgent;
 import com.Thusia.RestAPI.Models.SignatureCheck;
 import com.Thusia.RestAPI.Toolbox.Authentication;
+import com.Thusia.RestAPI.Toolbox.HttpTools.HttpRequest;
 import com.google.gson.Gson;
 import org.apache.commons.codec.digest.HmacAlgorithms;
 import org.apache.commons.codec.digest.HmacUtils;
@@ -34,14 +36,28 @@ public class NewMailboxController {
     @Value("${NEW_EMAIL_REQUEST_SECRET_KEY}")
     private String NEW_EMAIL_REQUEST_SECRET_KEY;
 
+    @Value("${EMAIL_API_ServerUrl}")
+    private String EMAIL_API_ServerUrl;
+
+    @Value("${EMAIL_API_ServerPort}")
+    private String EMAIL_API_ServerPort;
+
     @Autowired
     private SignatureCheck signatureCheck;
 
     @Autowired
     private CrmAccountAgent crmAccountAgent;
 
+    @Autowired
+    private JamesEmailAgent jamesEmailAgent;
+
     @PostMapping("")
     public ResponseEntity<String> createNewMailbox(@RequestHeader("X-Signature") String signature, @RequestBody NewEmailRequestBody requestBody) {
+        if(requestBody.getRequestedEmail().equals("")) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("The email address field is empty.");
+        }
         SimpleResponseMessage response = new SimpleResponseMessage("");
 
         // Verify if the request is from a trusted source
@@ -57,19 +73,27 @@ public class NewMailboxController {
         CrmModuleQueryResultItem crmAccount = crmAccountAgent.getAccountIdAndAttributesByUsername(requestBody.getUsername());
         System.out.println("returned data (L58@NewMailboxController): " + crmAccount);
 
-        //todo; make sure the email is not registered before.
+        // Make sure the email is not registered before, or if the email address is a valid email address:
+        ResponseEntity<String> checkEmailAddressAvailability = jamesEmailAgent.isEmailAddressIsAvailable(requestBody.getRequestedEmail());
 
-        //todo; Make sure it is a valid email address
+        if(checkEmailAddressAvailability.getStatusCode() != HttpStatus.OK){
+            return checkEmailAddressAvailability;
+        }
 
-        String result = crmAccountAgent.addNewEmail2Account(crmAccount , requestBody.getRequestedEmail());
+        // It will control that each user should have a limit number of email requests, it must be controlled with CRM.
+        ResponseEntity<String> crmResult = crmAccountAgent.addNewEmail2Account(crmAccount , requestBody.getRequestedEmail());
+
+        if(crmResult.getStatusCode() != HttpStatus.OK){
+            return crmResult;
+        }
+
+        ResponseEntity<String> jamesResult = jamesEmailAgent.addNewEmail(requestBody.getRequestedEmail());
 
         // Make a record and add the email address to the account.
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(new Gson().toJson(result));
+                .body("Email account is made.");
 
-        //#################################The request is comming from a trusted source#################################
-        //todo: each user should have a limit number of email requests, it must be controlled with CRM.
 
 
         //make the JSON for adding a new

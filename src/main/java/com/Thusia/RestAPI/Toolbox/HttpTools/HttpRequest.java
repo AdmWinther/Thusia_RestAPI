@@ -1,5 +1,8 @@
 package com.Thusia.RestAPI.Toolbox.HttpTools;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
@@ -327,6 +330,51 @@ public class HttpRequest {
             e.printStackTrace();
             throw new RuntimeException("DELETE request failed. HttpRequest.java line 256. Error Message: " + e.getMessage());
 //            return ("{\"Error\": \"POST request failed. HttpRequest.java line 106. Error Message: " + e.getMessage() + "\"}");
+        }
+    }
+
+    public static ResponseEntity<String> head(String serverUrl) {
+        try {
+            System.out.println("HttpReques.Head begins, URL : " + serverUrl);
+            URL url = new URL(serverUrl);
+            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+            connection.setRequestMethod("HEAD");
+
+            // Set request headers if needed
+            connection.setRequestProperty("Accept", "application/json");
+            connection.setRequestProperty("Content-Type", "application/json");
+            //set the token in the request
+
+
+            int responseCode = connection.getResponseCode();
+            int[] acceptableResponseCodes = new int[]{
+                    HttpURLConnection.HTTP_OK, // 200
+                    HttpURLConnection.HTTP_CREATED, // 201
+                    HttpURLConnection.HTTP_NO_CONTENT // 204
+            };
+            // Read the response
+            if (Arrays.stream(acceptableResponseCodes).anyMatch(code -> code == responseCode)) {
+                // This email address is taken, so it is not possible to make an email address for this user
+                // Therefore we send HttpURLConnection.HTTP_UNAVAILABLE
+                return ResponseEntity
+                        .status(HttpStatus.OK)
+                        .body("OK.");
+            } else if(responseCode == 404)
+            {
+                return ResponseEntity
+                        .status(HttpStatus.OK)
+                        .body("The email address is available.");
+            } else if (responseCode == 400) {
+                return ResponseEntity
+                        .status(HttpStatus.BAD_REQUEST)
+                        .body("Invalid email address..");
+            } else {
+                return ResponseEntity
+                        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                        .body("The server returned an unexpected response code.");
+            }
+        } catch (Exception e){
+            throw new RuntimeException("Error" + e.getMessage());
         }
     }
 }
