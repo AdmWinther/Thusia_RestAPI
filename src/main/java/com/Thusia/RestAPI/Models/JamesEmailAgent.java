@@ -22,9 +22,10 @@ public class JamesEmailAgent {
 
     public ResponseEntity<String> isEmailAddressIsAvailable(String emailAddress) {
         System.out.println("isEmailAddressAvailable START");
-        String UrlForControlIfEmailAddressIsValid = EMAIL_API_ServerUrl + ":" + EMAIL_API_ServerPort + "/users/" + emailAddress;
+        String urlForControlIfEmailAddressIsValid = EMAIL_API_ServerUrl + ":" + EMAIL_API_ServerPort + "/users/" + emailAddress;
+        System.out.println("urlForControlIfEmailAddressIsValid: " + urlForControlIfEmailAddressIsValid);
         try {
-            URL url = new URL(UrlForControlIfEmailAddressIsValid);
+            URL url = new URL(urlForControlIfEmailAddressIsValid);
             HttpURLConnection connection = (HttpURLConnection) url.openConnection();
             connection.setRequestMethod("HEAD");
 
@@ -82,6 +83,7 @@ public class JamesEmailAgent {
         try {
 
             String createNewMailbox = EMAIL_API_ServerUrl + ":" + EMAIL_API_ServerPort + "/users/" + emailAddress;
+            System.out.println("createNewMailbox: " + createNewMailbox);
             URL url = new URL(createNewMailbox);
             HttpURLConnection connection = (HttpURLConnection) url.openConnection();
 

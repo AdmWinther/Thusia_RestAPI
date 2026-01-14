@@ -53,7 +53,7 @@ public class NewMailboxController {
 
     @PostMapping("")
     public ResponseEntity<String> createNewMailbox(@RequestHeader("X-Signature") String signature, @RequestBody NewEmailRequestBody requestBody) {
-        if(requestBody.getRequestedEmail().equals("")) {
+        if(requestBody.getRequestedEmail().isEmpty()) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
                     .body("The email address field is empty.");
