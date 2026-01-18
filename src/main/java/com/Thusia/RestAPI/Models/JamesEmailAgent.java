@@ -127,4 +127,37 @@ public class JamesEmailAgent {
                     .body("Internal Server Error in JamesEmailAgent, :" + e.getMessage());
         }
     }
+
+    public ResponseEntity<String> setForwarding(String destinationEmail, String requestedEmail) {
+        try {
+            String forwardingUrl = EMAIL_API_ServerUrl + ":" + EMAIL_API_ServerPort + "/address/forwards/" + requestedEmail +
+                    "/targets/" + destinationEmail;
+            System.out.println(forwardingUrl);
+            URL url = new URL(forwardingUrl);
+
+            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+
+            connection.setRequestMethod("PUT");
+
+            // Set request headers if needed
+            connection.setRequestProperty("Accept", "application/json");
+            connection.setRequestProperty("Content-Type", "application/json");
+            // Create a user
+            // curl -XPUT http://ip:port/users/usernameToBeUsed \
+            // -d '{"password":"passwordToBeUsed"}' \
+            // -H "Content-Type: application/json"
+            // Resource name usernameToBeUsed representing valid users, hence it should match the criteria at User Repositories documentation
+            //
+            // Response codes:
+            //
+            // 204: The user was successfully created
+            // 400: The user name or the payload is invalid
+            // 409: The user name already exists
+            int responseCode = connection.getResponseCode();
+            return ResponseEntity.status(HttpStatus.OK).body("For now we just make a message. Chang it" + responseCode);
+
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Unexpected Error." + e.getMessage());
+        }
+    }
 }
