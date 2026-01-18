@@ -92,6 +92,15 @@ public class JamesEmailAgent {
             // Set request headers if needed
             connection.setRequestProperty("Accept", "application/json");
             connection.setRequestProperty("Content-Type", "application/json");
+
+            // Enable output to send request body
+            connection.setDoOutput(true);
+
+            // Create JSON body
+            String jsonBody = "{\"password\":\"Password123!\"}";
+
+            // Write the JSON body to the request
+            connection.getOutputStream().write(jsonBody.getBytes("UTF-8"));
             // Create a user
             // curl -XPUT http://ip:port/users/usernameToBeUsed \
             // -d '{"password":"passwordToBeUsed"}' \

@@ -88,18 +88,21 @@ public class NewMailboxController {
         }
 
         ResponseEntity<String> makeingNewMailbox = jamesEmailAgent.addNewEmail(requestBody.getRequestedEmail());
-        System.out.println("Results of making a new mailbox:" + makeingNewMailbox.getStatusCode());
-
-        ResponseEntity<String> forwarding = jamesEmailAgent.setForwarding(requestBody.getUsername(), requestBody.getRequestedEmail());
-        System.out.println("Result of making forwarding rule: " + forwarding.getStatusCode());
-        // Make a record and add the email address to the account.
+        System.out.println(makeingNewMailbox.getStatusCode());
+        if(makeingNewMailbox.getStatusCode().toString().equals("200")) {
+            return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("Failed to make the mailbox." + makeingNewMailbox.getBody());
+        } else {
+            ResponseEntity<String> forwarding = jamesEmailAgent.setForwarding(requestBody.getUsername(), requestBody.getRequestedEmail());
+            System.out.println("Result of making forwarding rule: " + forwarding.getStatusCode());
+            // Make a record and add the email address to the account.
 //        return ResponseEntity
 //                .status(HttpStatus.OK)
 //                .body("Email account is made.");
-        return forwarding;
 
 
-        //make the JSON for adding a new
+            //make the JSON for adding a new
+        }
+
 
     }
 }
