@@ -92,10 +92,10 @@ public class NewMailboxController {
         ResponseEntity<String> forwarding = jamesEmailAgent.setForwarding(requestBody.getUsername(), requestBody.getRequestedEmail());
 
         // Make a record and add the email address to the account.
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body("Email account is made.");
-
+//        return ResponseEntity
+//                .status(HttpStatus.OK)
+//                .body("Email account is made.");
+        return forwarding;
 
 
         //make the JSON for adding a new
