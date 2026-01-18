@@ -87,10 +87,11 @@ public class NewMailboxController {
             return crmResult;
         }
 
-        ResponseEntity<String> jamesResult = jamesEmailAgent.addNewEmail(requestBody.getRequestedEmail());
+        ResponseEntity<String> makeingNewMailbox = jamesEmailAgent.addNewEmail(requestBody.getRequestedEmail());
+        System.out.println("Results of making a new mailbox:" + makeingNewMailbox.getStatusCode());
 
         ResponseEntity<String> forwarding = jamesEmailAgent.setForwarding(requestBody.getUsername(), requestBody.getRequestedEmail());
-
+        System.out.println("Result of making forwarding rule: " + forwarding.getStatusCode());
         // Make a record and add the email address to the account.
 //        return ResponseEntity
 //                .status(HttpStatus.OK)
