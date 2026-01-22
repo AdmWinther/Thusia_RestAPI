@@ -1,15 +1,14 @@
 package com.Thusia.RestAPI.Toolbox;
-import com.Thusia.RestAPI.Entitys.CrmAccountAttributes;
-import com.Thusia.RestAPI.Entitys.CrmModuleQueryResultItem;
-import com.Thusia.RestAPI.Entitys.CrmUserAttributes;
-import com.Thusia.RestAPI.Entitys.Relationships;
+import com.Thusia.RestAPI.Entitys.CrmAttributeAccountReceive;
+import com.Thusia.RestAPI.Entitys.CrmSendReceiveData;
+import com.Thusia.RestAPI.Entitys.CrmRelationships;
 import com.google.gson.*;
 import java.lang.reflect.Type;
 
 // 1. The custom deserializer
-public class CrmModuleQueryResultItemDeserializer implements JsonDeserializer<CrmModuleQueryResultItem> {
+public class CrmModuleQueryResultItemDeserializer implements JsonDeserializer<CrmSendReceiveData> {
     @Override
-    public CrmModuleQueryResultItem deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context)
+    public CrmSendReceiveData deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context)
             throws JsonParseException {
 
         JsonObject jsonObject = json.getAsJsonObject();
@@ -23,22 +22,20 @@ public class CrmModuleQueryResultItemDeserializer implements JsonDeserializer<Cr
         JsonObject relationshipsJson = jsonObject.has("relationships") ? jsonObject.getAsJsonObject("relationships") : null;
 
         // Create the result object
-        CrmModuleQueryResultItem item = new CrmModuleQueryResultItem();
+        CrmSendReceiveData item = new CrmSendReceiveData();
         item.type = type;
         item.id = id;
 
         // THE KEY PART: Choose class based on type field
         if ("Account".equals(type)) {
-            item.attributes = context.deserialize(attributesJson, CrmAccountAttributes.class);
-        } else if ("User".equals(type)) {
-            item.attributes = context.deserialize(attributesJson, CrmUserAttributes.class);
+            item.attributes = context.deserialize(attributesJson, CrmAttributeAccountReceive.class);
         } else {
             throw new JsonParseException("Unknown type: " + type);
         }
 
         // Deserialize relationships
         if (relationshipsJson != null) {
-            item.relationships = context.deserialize(relationshipsJson, Relationships.class);
+            item.crmRelationships = context.deserialize(relationshipsJson, CrmRelationships.class);
         }
 
         return item;

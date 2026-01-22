@@ -1,13 +1,13 @@
 package com.Thusia.RestAPI.Entitys;
 
-public class AuthenticationResponseBody { //implements ICrmModuleAttributes {
+public class CrmAuthenticationResponseBody { //implements ICrmModuleAttributes {
     private String token_type;
     private String access_token;
     private String expires_in;
 
-    private AuthenticationResponseBody() {
+    private CrmAuthenticationResponseBody() {
     }
-    public AuthenticationResponseBody(String token_type, String access_token, String expires_in) {
+    public CrmAuthenticationResponseBody(String token_type, String access_token, String expires_in) {
         this.token_type = token_type;
         this.access_token = access_token;
         this.expires_in = expires_in;

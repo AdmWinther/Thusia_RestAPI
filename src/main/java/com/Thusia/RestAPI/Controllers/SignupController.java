@@ -2,8 +2,10 @@ package com.Thusia.RestAPI.Controllers;
 
 import com.Thusia.RestAPI.Entitys.*;
 import com.Thusia.RestAPI.Toolbox.Authentication;
+import com.Thusia.RestAPI.Toolbox.CrmModuleQueryResultItemDeserializer;
 import com.Thusia.RestAPI.Toolbox.HttpTools.HttpRequest;
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -29,6 +31,9 @@ public class SignupController {
     @Value("${CRM_NewAccountModuleName}")
     private String CRM_NewAccountModuleName;
 
+    @Value("${CRM_NewAccountTypeName}")
+    private String CRM_NewAccountTypeName;
+
     @Value("${JOOMLA_DOMAIN}")
     private String joomlaDomain;
 
@@ -39,23 +44,23 @@ public class SignupController {
     @CrossOrigin(origins = "${JOOMLA_DOMAIN}")
     @PostMapping("")
     //Receive the email address and full name from the header
-    public ResponseEntity<String> checkIfEmailUsedForAnotherAccount(@RequestBody SignupRequestBody signupRequestBody) {
+    public ResponseEntity<String> checkIfEmailUsedForAnotherAccount(@RequestBody FrontSignupRequestBody frontSignupRequestBody) {
 
         System.out.println("Signup is called.");
         SimpleResponseMessage response = new SimpleResponseMessage("");
 
-        String emailAddress = signupRequestBody.getEmailAddress();
+        String emailAddress = frontSignupRequestBody.getEmailAddress();
         System.out.println("Email address: " + emailAddress);
 
-        String firstName = signupRequestBody.getFirstName();
+        String firstName = frontSignupRequestBody.getFirstName();
         System.out.println("First name: " + firstName);
 
-        String lastName = signupRequestBody.getLastName();
+        String lastName = frontSignupRequestBody.getLastName();
         System.out.println("First name: " + lastName);
 
         // The industry field is used to store the password.
         // Password is received in hashed form from Joomla.
-        String password= signupRequestBody.getPassword();
+        String password= frontSignupRequestBody.getPassword();
         System.out.println("Password Un-hash: " + password);
 
         String url = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl + "/" + CRM_NewAccountModuleName +"/";
@@ -73,6 +78,11 @@ public class SignupController {
         if (lastName.isEmpty()) {
             response.setMessage(response.getMessage()+"Last Name field cannot be empty."+"\n");
         }
+
+        if (password.length() < 10) {
+            response.setMessage(response.getMessage()+"Password cannot be shorter than 10 characters."+"\n");
+        }
+
         // Is email containing alphanumeric characters, contains '@', dot, and a domain
         if (!emailAddress.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
             response.setMessage(response.getMessage()+"Please provide a valid Email Address."+"\n");
@@ -108,13 +118,17 @@ public class SignupController {
             System.out.println("getAllAccountsURL: " + getAllAccountsURL);
             String accountsWithSameEmailAddress = HttpRequest.get(getAllAccountsURL, token);
 
-            CrmModuleQueryResultMany CrmModuleQueryResultMany = new Gson().fromJson(
-                    accountsWithSameEmailAddress, CrmModuleQueryResultMany.class
-            );
-            if(CrmModuleQueryResultMany.data.length == 0) {
+            Gson gson = new GsonBuilder()
+                    .registerTypeAdapter(CrmSendReceiveData.class, new CrmModuleQueryResultItemDeserializer())
+                    .create();
+
+            // Parse the JSON
+            CrmSendReceiveMany crmSendReceiveMany = gson.fromJson(accountsWithSameEmailAddress, CrmSendReceiveMany.class);
+
+            if(crmSendReceiveMany.data.length == 0) {
                 System.out.println("No account found with the provided email address.");
             } else {
-                System.out.println("Found " + CrmModuleQueryResultMany.data.length +
+                System.out.println("Found " + crmSendReceiveMany.data.length +
                         " accounts with the provided email address.");
                 response.setMessage(
                         "A signup request is already registered for this email address. \n" +
@@ -138,14 +152,14 @@ public class SignupController {
             String getAllAccountsURL = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl+ "/Users";
             getAllAccountsURL = getAllAccountsURL + "?filter[email1][eq]="+ emailAddress;
             String usersWithSameEmailAddress = HttpRequest.get(getAllAccountsURL, token);
-            CrmModuleQueryResultMany CrmModuleQueryResultMany = new Gson().fromJson(
-                    usersWithSameEmailAddress, CrmModuleQueryResultMany.class
+            CrmSendReceiveMany CrmSendReceiveMany = new Gson().fromJson(
+                    usersWithSameEmailAddress, CrmSendReceiveMany.class
             );
-            if(CrmModuleQueryResultMany.data.length == 0) {
+            if(CrmSendReceiveMany.data.length == 0) {
                 System.out.println("No user found with the provided email address.");
             } else {
-                System.out.println("Found " + CrmModuleQueryResultMany.data.length + " accounts with the provided email address.");
-                System.out.println("accountId: " + CrmModuleQueryResultMany.data[0].id);
+                System.out.println("Found " + CrmSendReceiveMany.data.length + " accounts with the provided email address.");
+                System.out.println("accountId: " + CrmSendReceiveMany.data[0].id);
                 response.setMessage("The email address is already used for another user.");
                 return ResponseEntity
                         .status(HttpStatus.BAD_REQUEST)
@@ -163,12 +177,12 @@ public class SignupController {
         // If the email address is not used for another account, register a new account
         try {
             String registerNewAccountURL = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl;
-            CreateAccountAttributes attributes = new CreateAccountAttributes(firstName, lastName, emailAddress, password);
-            CrmModuleQueryResultItem signupBody = new CrmModuleQueryResultItem(attributes);
-            CrmModuleQueryResultSingle crmModuleQueryResultSingle = new CrmModuleQueryResultSingle(signupBody);
+            CrmAttributeAccountCreate attributes = new CrmAttributeAccountCreate(firstName, lastName, emailAddress, password);
+            CrmSendReceiveData signupBody = new CrmSendReceiveData(CRM_NewAccountTypeName, attributes);
+            CrmSendReceiveSingle crmSendReceiveSingle = new CrmSendReceiveSingle(signupBody);
 
             Gson gson = new Gson();
-            String jsonBody = gson.toJson(crmModuleQueryResultSingle);
+            String jsonBody = gson.toJson(crmSendReceiveSingle);
             System.out.println("jsonBody: " + jsonBody);
             String signupResponse = HttpRequest.post(registerNewAccountURL, jsonBody, token);
 

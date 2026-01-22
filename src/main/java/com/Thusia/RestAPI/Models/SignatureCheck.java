@@ -1,6 +1,6 @@
 package com.Thusia.RestAPI.Models;
 
-import com.Thusia.RestAPI.Entitys.NewEmailRequestBody;
+import com.Thusia.RestAPI.Entitys.FrontNewEmailRequestBody;
 import org.apache.commons.codec.digest.HmacAlgorithms;
 import org.apache.commons.codec.digest.HmacUtils;
 import org.springframework.beans.factory.annotation.Value;
@@ -12,7 +12,7 @@ public class SignatureCheck {
     @Value("${NEW_EMAIL_REQUEST_SECRET_KEY}")
     private String NEW_EMAIL_REQUEST_SECRET_KEY;
 
-    public boolean isRequestFromTrustedSource(String signature, NewEmailRequestBody requestBody) {
+    public boolean isRequestFromTrustedSource(String signature, FrontNewEmailRequestBody requestBody) {
 
         String payload = "{\"username\":\"" + requestBody.getUsername() + "\",\"requestedEmail\":\"" + requestBody.getRequestedEmail() + "\"}";
         System.out.println("Payload: " + payload);

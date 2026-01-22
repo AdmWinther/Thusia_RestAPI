@@ -1,6 +1,6 @@
 package com.Thusia.RestAPI.Toolbox;
 
-import com.Thusia.RestAPI.Entitys.AuthenticationResponseBody;
+import com.Thusia.RestAPI.Entitys.CrmAuthenticationResponseBody;
 import com.Thusia.RestAPI.Toolbox.HttpTools.HttpRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,7 +27,7 @@ public class Authentication {
         String authenticationResponse = HttpRequest.post(url, jsonBody, "");
 
         Gson gson = new Gson();
-        AuthenticationResponseBody responseBody = gson.fromJson(authenticationResponse, AuthenticationResponseBody.class);
+        CrmAuthenticationResponseBody responseBody = gson.fromJson(authenticationResponse, CrmAuthenticationResponseBody.class);
         System.out.println("Token (Authentication.getAuthenticationToken line 28): " + responseBody.getAccessToken());
         return responseBody.getAccessToken();
     }

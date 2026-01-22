@@ -36,6 +36,11 @@
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
+<!--		<dependency>-->
+<!--			<groupId>org.springframework.boot</groupId>-->
+<!--			<artifactId>spring-boot-starter-data-jpa</artifactId>-->
+<!--		</dependency>-->
+
 		<dependency>
 			<groupId>org.mariadb.jdbc</groupId>
 			<artifactId>mariadb-java-client</artifactId>
@@ -68,7 +73,8 @@
             <version>1.19.0</version>
         </dependency>
 
-		<dependency>
+        <!-- we use this dependency to get AWS SES to send apt-in email to users. So they concent that they will be added to our sandbox env.		-->
+        <dependency>
 			<groupId>software.amazon.awssdk</groupId>
 			<artifactId>ses</artifactId>
 			<version>2.28.22</version>

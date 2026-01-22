@@ -1,6 +1,6 @@
 package com.Thusia.RestAPI.Entitys;
 
-public class NewEmailRequestBody {
+public class FrontNewEmailRequestBody {
     private String username;
     private String requestedEmail;
 

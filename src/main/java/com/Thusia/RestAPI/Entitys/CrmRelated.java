@@ -1,13 +1,13 @@
 package com.Thusia.RestAPI.Entitys;
 
-public class Related {
+public class CrmRelated {
     private final String related;
 
-    public Related() {
+    public CrmRelated() {
         related = "";
     }
 
-    public Related(String related) {
+    public CrmRelated(String related) {
         this.related = related;
     }
 

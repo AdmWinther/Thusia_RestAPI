@@ -1,27 +1,17 @@
 package com.Thusia.RestAPI.Controllers;
 
-import com.Thusia.RestAPI.Entitys.CrmAccountAttributes;
-import com.Thusia.RestAPI.Entitys.CrmModuleQueryResultItem;
-import com.Thusia.RestAPI.Entitys.NewEmailRequestBody;
+import com.Thusia.RestAPI.Entitys.CrmSendReceiveData;
+import com.Thusia.RestAPI.Entitys.FrontNewEmailRequestBody;
 import com.Thusia.RestAPI.Entitys.SimpleResponseMessage;
 import com.Thusia.RestAPI.Models.CrmAccountAgent;
 import com.Thusia.RestAPI.Models.JamesEmailAgent;
 import com.Thusia.RestAPI.Models.SignatureCheck;
-import com.Thusia.RestAPI.Toolbox.Authentication;
-import com.Thusia.RestAPI.Toolbox.HttpTools.HttpRequest;
 import com.google.gson.Gson;
-import org.apache.commons.codec.digest.HmacAlgorithms;
-import org.apache.commons.codec.digest.HmacUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
-import java.util.Base64;
-import java.nio.charset.StandardCharsets;
 
 @RestController
 @RequestMapping("/newemailrequest")
@@ -52,7 +42,7 @@ public class NewMailboxController {
     private JamesEmailAgent jamesEmailAgent;
 
     @PostMapping("")
-    public ResponseEntity<String> createNewMailbox(@RequestHeader("X-Signature") String signature, @RequestBody NewEmailRequestBody requestBody) {
+    public ResponseEntity<String> createNewMailbox(@RequestHeader("X-Signature") String signature, @RequestBody FrontNewEmailRequestBody requestBody) {
         if(requestBody.getRequestedEmail().isEmpty()) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
@@ -70,7 +60,7 @@ public class NewMailboxController {
 
         System.out.println("Request is from a trusted source.");
         // Get the user account ID from CRM based on the username
-        CrmModuleQueryResultItem crmAccount = crmAccountAgent.getAccountIdAndAttributesByUsername(requestBody.getUsername());
+        CrmSendReceiveData crmAccount = crmAccountAgent.getAccountIdAndAttributesByUsername(requestBody.getUsername());
         System.out.println("returned data (L58@NewMailboxController): " + crmAccount);
 
         // Make sure the email is not registered before, or if the email address is a valid email address:
@@ -81,7 +71,7 @@ public class NewMailboxController {
         }
 
         // It will control that each user should have a limit number of email requests, it must be controlled with CRM.
-        ResponseEntity<String> crmResult = crmAccountAgent.addNewEmail2Account(crmAccount , requestBody.getRequestedEmail());
+        ResponseEntity<String> crmResult = crmAccountAgent.makeNewMaskEmailRecordInCRM(crmAccount , requestBody.getRequestedEmail());
 
         if(crmResult.getStatusCode() != HttpStatus.OK){
             return crmResult;

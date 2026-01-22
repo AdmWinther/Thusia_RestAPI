@@ -1,7 +1,7 @@
 package com.Thusia.RestAPI.Entitys;
 
-public class CreateAccountAttributes implements ICrmModuleAttributes {
-    //Because this class is supposed to be sent to CRM and CRM nameing convention is different, we need to comply with PHP naming convention.
+public class CrmAttributeAccountCreate implements CrmAttributeInterface {
+    //Because this class is supposed to be sent to CRM and CRM naming convention is different, we need to comply with PHP naming convention.
     //Therefore instead of firstName and lastName, we use first_name for example.
     public String name;
     public String email1;
@@ -10,7 +10,7 @@ public class CreateAccountAttributes implements ICrmModuleAttributes {
     public String rating;
     public String ownership;
 
-    public CreateAccountAttributes(String firstName, String last_name, String emailAddress, String password) {
+    public CrmAttributeAccountCreate(String firstName, String last_name, String emailAddress, String password) {
 
         //Account does not accept firstName and lastName as separate fields, it accepts name as a single field.
         //So we need to concatenate firstName and lastName with a separator.

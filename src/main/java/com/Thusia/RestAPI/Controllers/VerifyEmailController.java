@@ -5,7 +5,6 @@ import com.Thusia.RestAPI.Entitys.*;
 import com.Thusia.RestAPI.Toolbox.Authentication;
 import com.Thusia.RestAPI.Toolbox.CrmModuleQueryResultItemDeserializer;
 import com.google.gson.GsonBuilder;
-import com.google.gson.reflect.TypeToken;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,8 +14,6 @@ import org.springframework.beans.factory.annotation.Value;
 import com.google.gson.Gson;
 
 import com.Thusia.RestAPI.Toolbox.HttpTools.HttpRequest;
-
-import java.lang.reflect.Type;
 
 @RestController
 @RequestMapping("/verifyEmail")
@@ -53,8 +50,8 @@ public class VerifyEmailController {
         System.out.println("VerifyEmailController: userId: " + userId + ", code: " + code);
         String url = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl + "/" + CRM_NewAccountModuleName +"/" + userId;
         String token;
-        CrmModuleQueryResultItem crmModuleQueryResultItem;
-        CrmAccountAttributes accountAttributes;
+        CrmSendReceiveData crmModuleQueryResultItem;
+        CrmAttributeAccountReceive accountAttributes;
         String verificationCodeFromResponse;
 
 
@@ -88,12 +85,12 @@ public class VerifyEmailController {
             // Create Gson with the custom deserializer
             System.out.println("responseJson L89@VerifyEmailController: " + responseJson);
             Gson gson = new GsonBuilder()
-                    .registerTypeAdapter(CrmModuleQueryResultItem.class, new CrmModuleQueryResultItemDeserializer())
+                    .registerTypeAdapter(CrmSendReceiveData.class, new CrmModuleQueryResultItemDeserializer())
                     .create();
-            CrmModuleQueryResultSingle crmModuleQueryResultSingle = gson.fromJson(responseJson, CrmModuleQueryResultSingle.class);
+            CrmSendReceiveSingle crmSendReceiveSingle = gson.fromJson(responseJson, CrmSendReceiveSingle.class);
 
-            CrmModuleQueryResultItem account= crmModuleQueryResultSingle.data;
-            accountAttributes = (CrmAccountAttributes) account.attributes;
+            CrmSendReceiveData account= crmSendReceiveSingle.data;
+            accountAttributes = (CrmAttributeAccountReceive) account.attributes;
             verificationCodeFromResponse = accountAttributes.sic_code;
             System.out.println("Account info fetched successfully from CRM.");
         } catch (Exception e) {
@@ -157,11 +154,11 @@ public class VerifyEmailController {
                     .body("Error while creating a new user in Joomla: " + e.getMessage());
         }
 
-        // Change the account type to customer
+        // Update the account
         try {
             String updateAccountUrl = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl;
-            UpdateAccountAttributes attributes = new UpdateAccountAttributes();
-            UpdateAccountTotal updateBody = new UpdateAccountTotal(CRM_NewAccountModuleName, userId, attributes);
+            CrmAttributeAccountUpdate attributes = new CrmAttributeAccountUpdate();
+            CrmSendReceiveSingle updateBody = new CrmSendReceiveSingle(CRM_NewAccountModuleName, userId, attributes);
 
             Gson gson = new Gson();
             String jsonBody = gson.toJson(updateBody);

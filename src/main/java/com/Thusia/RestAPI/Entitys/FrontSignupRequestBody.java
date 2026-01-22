@@ -1,6 +1,6 @@
 package com.Thusia.RestAPI.Entitys;
 
-public class SignupRequestBody {
+public class FrontSignupRequestBody {
     private final String emailAddress;
     private final String firstName;
     private final String lastName;
@@ -10,7 +10,7 @@ public class SignupRequestBody {
 
 
     // The industry field is used to store the password (unhashed).
-    public SignupRequestBody(String emailAddress, String firstName, String lastName, String password) {
+    public FrontSignupRequestBody(String emailAddress, String firstName, String lastName, String password) {
         this.emailAddress = emailAddress;
         this.firstName = firstName;
         this.lastName = lastName;

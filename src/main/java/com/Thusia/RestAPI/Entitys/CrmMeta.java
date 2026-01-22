@@ -1,5 +1,5 @@
 package com.Thusia.RestAPI.Entitys;
 
-public class Meta{
+public class CrmMeta {
     public String message;
 }

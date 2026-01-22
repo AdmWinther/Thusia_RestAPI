@@ -1,13 +1,13 @@
 package com.Thusia.RestAPI.Entitys;
 
-public class Link {
-    private final Related links;
+public class CrmLink {
+    private final CrmRelated links;
 
-    public Link() {
-        links = new Related();
+    public CrmLink() {
+        links = new CrmRelated();
     }
 
-    public Link(Related links) {
+    public CrmLink(CrmRelated links) {
         this.links = links;
     }
 

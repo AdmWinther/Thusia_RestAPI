@@ -2,7 +2,7 @@ package com.Thusia.RestAPI.Entitys;
 
 import java.util.Arrays;
 
-public class CrmAccountAttributes implements ICrmModuleAttributes {
+public class CrmAttributeAccountReceive implements CrmAttributeInterface {
     public String name;
     private String date_entered;
     private String date_modified;
