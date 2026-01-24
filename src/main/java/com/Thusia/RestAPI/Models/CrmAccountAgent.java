@@ -132,6 +132,6 @@ public class CrmAccountAgent {
         } else {
             System.out.println("not allowed to make a new mask email.");
         }
-        return this.getAccountsNumberOfMaskEmails(account_id) <= maximumNumberOfEmailsPerUser;
+        return this.getAccountsNumberOfMaskEmails(account_id) < maximumNumberOfEmailsPerUser;
     }
 }
