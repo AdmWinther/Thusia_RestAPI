@@ -14,7 +14,7 @@ public class SignatureCheck {
 
     public boolean isRequestFromTrustedSource(String signature, FrontNewEmailRequestBody requestBody) {
 
-        String payload = "{\"username\":\"" + requestBody.getUsername() + "\"name\":\"" + requestBody.getName() + "\",\"requestedEmail\":\"" + requestBody.getRequestedEmail() + "\"}";
+        String payload = "{\"username\":\"" + requestBody.getUsername() +  "\",\"name\":\"" + requestBody.getName() + "\",\"requestedEmail\":\"" + requestBody.getRequestedEmail() + "\"}";
         System.out.println("Payload: " + payload);
 
 //        String secretKey = NEW_EMAIL_REQUEST_SECRET_KEY;
