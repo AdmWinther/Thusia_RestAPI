@@ -83,17 +83,20 @@ public class CrmAccountAgent {
 
             //todo: make a new Mask Email record on CRM
             CrmAttributeMaskEmailCreate newMaskEmailAttributes = new CrmAttributeMaskEmailCreate(crmAccountId, requestedEmail);
-            CrmSendReceiveData newMaskEmailBody = new CrmSendReceiveData("ADAM_Mask_Email_Module", newMaskEmailAttributes);
+            CrmSendReceiveData newMaskEmailData = new CrmSendReceiveData("ADAM_Mask_Email_Module", newMaskEmailAttributes);
+            CrmSendReceiveSingle newMaskEmail = new CrmSendReceiveSingle(newMaskEmailData);
 
-            return ResponseEntity.status(HttpStatus.OK).body("This is just a temporary return.");
+            String url = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl;
 
+            String token = authentication.getAuthenticationToken();
+            String bodyJson = new Gson().toJson(newMaskEmail);
 
+            return HttpRequest.postReturnResponseEntity(url, bodyJson, token);
         }
         catch (Exception e) {
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Error, " + e.getMessage());
         }
-
     }
 }

@@ -24,7 +24,7 @@ public class Authentication {
 
         String url = CRM_API_ServerUrl + "/" + CRM_API_AuthenticationUrl;
         String jsonBody = "{\"grant_type\":\"client_credentials\", \"client_id\":\""+CRM_API_AuthenticationClientId+"\", \"client_secret\":\""+CRM_API_AuthenticationClientSecret+"\"}";
-        String authenticationResponse = HttpRequest.post(url, jsonBody, "");
+        String authenticationResponse = HttpRequest.postReturnString(url, jsonBody, "");
 
         Gson gson = new Gson();
         CrmAuthenticationResponseBody responseBody = gson.fromJson(authenticationResponse, CrmAuthenticationResponseBody.class);

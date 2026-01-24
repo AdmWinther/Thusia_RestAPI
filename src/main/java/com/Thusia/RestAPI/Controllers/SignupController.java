@@ -184,7 +184,7 @@ public class SignupController {
             Gson gson = new Gson();
             String jsonBody = gson.toJson(crmSendReceiveSingle);
             System.out.println("jsonBody: " + jsonBody);
-            String signupResponse = HttpRequest.post(registerNewAccountURL, jsonBody, token);
+            String signupResponse = HttpRequest.postReturnString(registerNewAccountURL, jsonBody, token);
 
             try {
                 SesClient sesClient = SesClient.builder().build();

@@ -71,25 +71,32 @@ public class NewMailboxController {
         }
 
         // It will control that each user should have a limit number of email requests, it must be controlled with CRM.
-        ResponseEntity<String> crmResult = crmAccountAgent.makeNewMaskEmailRecordInCRM(crmAccount , requestBody.getRequestedEmail());
+        // TODO: Control for the limit related to number of mask emails per account will be implemented later.
+        boolean isAccountAllowedToMakeMoreMaskEmails = true;
 
-        if(crmResult.getStatusCode() != HttpStatus.OK){
-            return crmResult;
-        }
+        if (isAccountAllowedToMakeMoreMaskEmails) {
+            //add the new email to the account records in CRM
+            ResponseEntity<String> crmResult = crmAccountAgent.makeNewMaskEmailRecordInCRM(crmAccount , requestBody.getRequestedEmail());
 
-        ResponseEntity<String> makeingNewMailbox = jamesEmailAgent.addNewEmail(requestBody.getRequestedEmail());
-        System.out.println(makeingNewMailbox.getStatusCode());
-        if(makeingNewMailbox.getStatusCode().toString().equals("200")) {
-            return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("Failed to make the mailbox." + makeingNewMailbox.getBody());
+            if(crmResult.getStatusCode() != HttpStatus.OK){
+                // If CRM could not make the email
+                return ResponseEntity.status(crmResult.getStatusCode()).body("CRM rejected making NewEmail record.");
+            }
+            ResponseEntity<String> makeingNewMailbox = jamesEmailAgent.addNewEmail(requestBody.getRequestedEmail());
+            System.out.println(makeingNewMailbox.getStatusCode());
+            if(makeingNewMailbox.getStatusCode().toString().equals("200")) {
+                return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("Failed to make the mailbox." + makeingNewMailbox.getBody());
+            } else {
+                ResponseEntity<String> forwarding = jamesEmailAgent.setForwarding(requestBody.getUsername(), requestBody.getRequestedEmail());
+                System.out.println("Result of making forwarding rule: " + forwarding.getStatusCode());
+                // Make a record and add the email address to the account.
+                return ResponseEntity
+                        .status(HttpStatus.OK)
+                        .body("Email account is made.");
+            }
         } else {
-            ResponseEntity<String> forwarding = jamesEmailAgent.setForwarding(requestBody.getUsername(), requestBody.getRequestedEmail());
-            System.out.println("Result of making forwarding rule: " + forwarding.getStatusCode());
-            // Make a record and add the email address to the account.
-            return ResponseEntity
-                    .status(HttpStatus.OK)
-                    .body("Email account is made.");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Not allowed to make the NewEmail record.");
         }
-
 
     }
 }
