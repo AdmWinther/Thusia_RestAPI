@@ -43,60 +43,63 @@ public class NewMailboxController {
 
     @PostMapping("")
     public ResponseEntity<String> createNewMailbox(@RequestHeader("X-Signature") String signature, @RequestBody FrontNewEmailRequestBody requestBody) {
+
         if(requestBody.getRequestedEmail().isEmpty()) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
                     .body("The email address field is empty.");
         }
-        SimpleResponseMessage response = new SimpleResponseMessage("");
 
         // Verify if the request is from a trusted source
+        SimpleResponseMessage response = new SimpleResponseMessage("");
         if(!signatureCheck.isRequestFromTrustedSource(signature, requestBody)) {
             response.setMessage("Not authorised.");
             return ResponseEntity
                     .status(HttpStatus.UNAUTHORIZED)
                     .body(new Gson().toJson(response));
         }
-
         System.out.println("Request is from a trusted source.");
-        // Get the user account ID from CRM based on the username
-        CrmSendReceiveData crmAccount = crmAccountAgent.getAccountIdAndAttributesByUsername(requestBody.getUsername());
-        System.out.println("returned data (L58@NewMailboxController): " + crmAccount);
 
-        // Make sure the email is not registered before, or if the email address is a valid email address:
-        ResponseEntity<String> checkEmailAddressAvailability = jamesEmailAgent.isEmailAddressIsAvailable(requestBody.getRequestedEmail());
+        try {
+            // Get the user account ID from CRM based on the username
+            CrmSendReceiveData crmAccount = crmAccountAgent.getAccountIdAndAttributesByUsername(requestBody.getUsername());
+            System.out.println("returned data (L58@NewMailboxController): " + crmAccount);
 
-        if(checkEmailAddressAvailability.getStatusCode() != HttpStatus.OK){
-            return checkEmailAddressAvailability;
-        }
+            // Make sure the email is not registered before, or if the email address is a valid email address:
+            ResponseEntity<String> checkEmailAddressAvailability = jamesEmailAgent.isEmailAddressIsAvailable(requestBody.getRequestedEmail());
 
-        // It will control that each user should have a limit number of email requests, it must be controlled with CRM.
-        // TODO: Control for the limit related to number of mask emails per account will be implemented later.
-        boolean isAccountAllowedToMakeMoreMaskEmails = true;
-
-        if (isAccountAllowedToMakeMoreMaskEmails) {
-            //add the new email to the account records in CRM
-            ResponseEntity<String> crmResult = crmAccountAgent.makeNewMaskEmailRecordInCRM(crmAccount , requestBody.getRequestedEmail());
-
-            if(crmResult.getStatusCode() != HttpStatus.OK){
-                // If CRM could not make the email
-                return ResponseEntity.status(crmResult.getStatusCode()).body("CRM rejected making NewEmail record.");
+            if(checkEmailAddressAvailability.getStatusCode() != HttpStatus.OK){
+                System.out.println("Apache James believes it is not possible to make a new mailbox with this ID.");
+                return checkEmailAddressAvailability;
             }
-            ResponseEntity<String> makeingNewMailbox = jamesEmailAgent.addNewEmail(requestBody.getRequestedEmail());
-            System.out.println(makeingNewMailbox.getStatusCode());
-            if(makeingNewMailbox.getStatusCode().toString().equals("200")) {
-                return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("Failed to make the mailbox." + makeingNewMailbox.getBody());
+            System.out.println("It seems like Apache James does not have any issue with making a new MaskMail with this ID.");
+            //Control if the account is allowed to make new mail mask. For example, there is a maximum for mail mask per account.
+            if (crmAccountAgent.isAccountAllowedToMakeNewMaskEmail(crmAccount.id)) {
+                System.out.println("It seems that the account is allowed to make a new email.");
+
+                //add the new email to the account records in CRM
+                ResponseEntity<String> crmResult = crmAccountAgent.makeNewMaskEmailRecordInCRM(crmAccount , requestBody.getRequestedEmail());
+                System.out.println("MaskEmail record is made in CRM");
+
+                ResponseEntity<String> makeNewMailbox = jamesEmailAgent.addNewEmail(requestBody.getRequestedEmail());
+                System.out.println(makeNewMailbox.getStatusCode());
+                if(makeNewMailbox.getStatusCode().toString().equals("200")) {
+                    return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("James did not want to make the mailbox." + makeNewMailbox.getBody());
+                } else {
+                    ResponseEntity<String> forwarding = jamesEmailAgent.setForwarding(requestBody.getUsername(), requestBody.getRequestedEmail());
+                    System.out.println("Result of making forwarding rule: " + forwarding.getStatusCode());
+                    // Make a record and add the email address to the account.
+                    return ResponseEntity
+                            .status(HttpStatus.OK)
+                            .body("Email account is made.");
+                }
             } else {
-                ResponseEntity<String> forwarding = jamesEmailAgent.setForwarding(requestBody.getUsername(), requestBody.getRequestedEmail());
-                System.out.println("Result of making forwarding rule: " + forwarding.getStatusCode());
-                // Make a record and add the email address to the account.
-                return ResponseEntity
-                        .status(HttpStatus.OK)
-                        .body("Email account is made.");
+                System.out.println("Account is not allowed to make a new email.");
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Not allowed to make the NewEmail record.");
             }
-        } else {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Not allowed to make the NewEmail record.");
+        } catch (Exception e) {
+            throw new RuntimeException("Something went wrong in NewMailboxController.");
         }
-
+        // It will control that each user should have a limit number of email requests, it must be controlled with CRM.
     }
 }

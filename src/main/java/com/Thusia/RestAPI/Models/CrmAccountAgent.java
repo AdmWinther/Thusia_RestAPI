@@ -29,6 +29,9 @@ public class CrmAccountAgent {
     @Value("${maximumNumberOfEmailsPerUser}")
     private int maximumNumberOfEmailsPerUser;
 
+    @Value("${CRM_Mask_Email_Module_Name}")
+    private String CRM_Mask_Email_Module_Name;
+
     @Autowired
     private Authentication authentication;
 
@@ -83,7 +86,7 @@ public class CrmAccountAgent {
 
             //todo: make a new Mask Email record on CRM
             CrmAttributeMaskEmailCreate newMaskEmailAttributes = new CrmAttributeMaskEmailCreate(crmAccountId, requestedEmail);
-            CrmSendReceiveData newMaskEmailData = new CrmSendReceiveData("ADAM_Mask_Email_Module", newMaskEmailAttributes);
+            CrmSendReceiveData newMaskEmailData = new CrmSendReceiveData(CRM_Mask_Email_Module_Name, newMaskEmailAttributes);
             CrmSendReceiveSingle newMaskEmail = new CrmSendReceiveSingle(newMaskEmailData);
 
             String url = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl;
@@ -98,5 +101,37 @@ public class CrmAccountAgent {
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Error, " + e.getMessage());
         }
+    }
+
+    public CrmSendReceiveData[] getAccountsMaskEmails(String account_id) {
+        String url = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl +"/" + CRM_Mask_Email_Module_Name +
+                "?filter[account_id_c][eq]=" + account_id;
+
+        String MaskMailRecordsString = HttpRequest.get(url, authentication.getAuthenticationToken());
+
+        System.out.println("before JSON " + MaskMailRecordsString);
+
+        Gson gson = new GsonBuilder()
+                .registerTypeAdapter(CrmSendReceiveData.class, new CrmModuleQueryResultItemDeserializer())
+                .create();
+        CrmSendReceiveMany crmSendReceiveMany = gson.fromJson(MaskMailRecordsString, CrmSendReceiveMany.class);
+
+        System.out.println("JSON passed successfully.");
+        return crmSendReceiveMany.data;
+
+    }
+
+    public int getAccountsNumberOfMaskEmails(String account_id) {
+        CrmSendReceiveData[] accounts = this.getAccountsMaskEmails(account_id);
+        return accounts.length;
+    }
+
+    public boolean isAccountAllowedToMakeNewMaskEmail(String account_id) {
+        if(this.getAccountsNumberOfMaskEmails(account_id) < maximumNumberOfEmailsPerUser) {
+            System.out.println("account is allowed to make a new mask email.");
+        } else {
+            System.out.println("not allowed to make a new mask email.");
+        }
+        return this.getAccountsNumberOfMaskEmails(account_id) <= maximumNumberOfEmailsPerUser;
     }
 }

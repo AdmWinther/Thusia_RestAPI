@@ -1,5 +1,6 @@
 package com.Thusia.RestAPI.Toolbox;
 import com.Thusia.RestAPI.Entitys.CrmAttributeAccountReceive;
+import com.Thusia.RestAPI.Entitys.CrmAttributeMailMaskReceive;
 import com.Thusia.RestAPI.Entitys.CrmSendReceiveData;
 import com.Thusia.RestAPI.Entitys.CrmRelationships;
 import com.google.gson.*;
@@ -29,6 +30,8 @@ public class CrmModuleQueryResultItemDeserializer implements JsonDeserializer<Cr
         // THE KEY PART: Choose class based on type field
         if ("Account".equals(type)) {
             item.attributes = context.deserialize(attributesJson, CrmAttributeAccountReceive.class);
+        } else if ("ADAM_Mask_Email_Module".equals(type)) {
+            item.attributes = context.deserialize(attributesJson, CrmAttributeMailMaskReceive.class);
         } else {
             throw new JsonParseException("Unknown type: " + type);
         }

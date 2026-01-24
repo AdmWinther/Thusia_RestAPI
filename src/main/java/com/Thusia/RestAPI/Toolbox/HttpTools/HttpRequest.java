@@ -333,7 +333,7 @@ public class HttpRequest {
         }
     }
 
-    public static ResponseEntity<String> head(String serverUrl) {
+    public static ResponseEntity<String> headReturnResponseEntity(String serverUrl) {
         try {
             System.out.println("HttpReques.Head begins, URL : " + serverUrl);
             URL url = new URL(serverUrl);
@@ -412,8 +412,6 @@ public class HttpRequest {
             }
             in.close();
 
-            // Specify the request method
-            // Get the response code
             int responseCode = connection.getResponseCode();
 
             int[] acceptableResponseCodes = new int[]{
@@ -423,26 +421,15 @@ public class HttpRequest {
             };
             // Read the response
             if (Arrays.stream(acceptableResponseCodes).anyMatch(code -> code == responseCode)) {   // 200, 201 or 204
-
-
-
-                // Print response code
-                System.out.println("Response Code (HttpRequest.post line 98): " + connection.getResponseCode());
-                // Read response
-//                System.out.println("Response Message (HttpRequest.post line 100): " + connection.getResponseMessage());
-                //read the response body
-//                System.out.println("Response Body (HttpRequest.post line 102): " + responseBody.toString());
+                System.out.println("Response Code (HttpRequest.post line 430): " + connection.getResponseCode());
                 return ResponseEntity.status(HttpStatus.OK).body(responseBody.toString());
             } else {
-                //Throw an exception if the response code is not OK or NO_CONTENT
-                throw new Exception("POST request failed, HttpRequest.java line 121. ResponseCode: " + responseCode + " " + connection.getResponseMessage());
-//                System.out.println("{\"Error\": \"POST request failed, HttpRequest.java line 101. ResponseCode: "+responseCode + " " + connection.getResponseMessage()+"\"}");
-//                return ("{\"Error\": \"POST request failed, HttpRequest.java line 101. ResponseCode: "+responseCode + " " + connection.getResponseMessage()+"\"}");
+                throw new Exception("POST request failed, HttpRequest.java line 438. ResponseCode: " + responseCode + " " + connection.getResponseMessage());
+
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
-            throw new RuntimeException("POST request failed. HttpRequest.java line 128. Error Message: " + e.getMessage());
+            throw new RuntimeException("Error in PostReturnEntityResponse. line 444. Error Message: " + e.getMessage());
 //            return ("{\"Error\": \"POST request failed. HttpRequest.java line 106. Error Message: " + e.getMessage() + "\"}");
         }
     }
