@@ -14,8 +14,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/newemailrequest")
-public class NewMailboxController {
+@RequestMapping("/maskemails")
+public class MaskEmailController {
 
     @Value("${CRM_API_ServerUrl}")
     private String CRM_API_ServerUrl;
@@ -52,7 +52,8 @@ public class NewMailboxController {
 
         // Verify if the request is from a trusted source
         SimpleResponseMessage response = new SimpleResponseMessage("");
-        if(!signatureCheck.isRequestFromTrustedSource(signature, requestBody)) {
+        String payload = "{\"username\":\"" + requestBody.getUsername() +  "\",\"name\":\"" + requestBody.getName() + "\",\"requestedEmail\":\"" + requestBody.getRequestedEmail() + "\"}";
+        if(!signatureCheck.isRequestFromTrustedSource(signature, payload)) {
             response.setMessage("Not authorised.");
             return ResponseEntity
                     .status(HttpStatus.UNAUTHORIZED)
@@ -101,5 +102,31 @@ public class NewMailboxController {
             throw new RuntimeException("Something went wrong in NewMailboxController.");
         }
         // It will control that each user should have a limit number of email requests, it must be controlled with CRM.
+    }
+
+    //Returns the list of mask emails for each user. the request must include request param username
+    @GetMapping("")
+    public ResponseEntity<String> maskEmailsList(@RequestHeader("X-Signature") String signature, @RequestParam String username) {
+        System.out.println("MaskEmailsList is called.");
+
+        if(username.isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("The email address field is empty.");
+        }
+
+        SimpleResponseMessage response = new SimpleResponseMessage("");
+
+        String payload = "{\"username\":\"" + username + "\"}";
+        if(!signatureCheck.isRequestFromTrustedSource(signature, payload)) {
+            response.setMessage("Not authorised.");
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .body(new Gson().toJson(response));
+        }
+        System.out.println("Request is from a trusted source.");
+
+
+        return ResponseEntity.status(HttpStatus.OK).body("username : " + username + username + "kooni.");
     }
 }
