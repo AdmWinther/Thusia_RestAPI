@@ -1,9 +1,8 @@
 package com.Thusia.RestAPI.Controllers;
 
-import com.Thusia.RestAPI.Entitys.CrmSendReceiveData;
-import com.Thusia.RestAPI.Entitys.FrontNewEmailRequestBody;
-import com.Thusia.RestAPI.Entitys.SimpleResponseMessage;
+import com.Thusia.RestAPI.Entitys.*;
 import com.Thusia.RestAPI.Models.CrmAccountAgent;
+import com.Thusia.RestAPI.Models.CrmMaskEmailAgent;
 import com.Thusia.RestAPI.Models.JamesEmailAgent;
 import com.Thusia.RestAPI.Models.SignatureCheck;
 import com.google.gson.Gson;
@@ -32,11 +31,17 @@ public class MaskEmailController {
     @Value("${EMAIL_API_ServerPort}")
     private String EMAIL_API_ServerPort;
 
+    @Value("${CRM_Mask_Email_Module_Name}")
+    private String CRM_Mask_Email_Module_Name;
+
     @Autowired
     private SignatureCheck signatureCheck;
 
     @Autowired
     private CrmAccountAgent crmAccountAgent;
+
+    @Autowired
+    private CrmMaskEmailAgent crmMaskEmailAgent;
 
     @Autowired
     private JamesEmailAgent jamesEmailAgent;
@@ -79,7 +84,7 @@ public class MaskEmailController {
                 System.out.println("It seems that the account is allowed to make a new email.");
 
                 //add the new email to the account records in CRM
-                ResponseEntity<String> crmResult = crmAccountAgent.makeNewMaskEmailRecordInCRM(crmAccount , requestBody.getRequestedEmail());
+                ResponseEntity<String> crmResult = crmMaskEmailAgent.makeNewMaskEmailRecordInCRM(crmAccount , requestBody.getRequestedEmail(), requestBody.getName());
                 System.out.println("MaskEmail record is made in CRM");
 
                 ResponseEntity<String> makeNewMailbox = jamesEmailAgent.addNewEmail(requestBody.getRequestedEmail());
@@ -117,16 +122,28 @@ public class MaskEmailController {
 
         SimpleResponseMessage response = new SimpleResponseMessage("");
 
-        String payload = "{\"username\":\"" + username + "\"}";
-        if(!signatureCheck.isRequestFromTrustedSource(signature, payload)) {
-            response.setMessage("Not authorised.");
-            return ResponseEntity
-                    .status(HttpStatus.UNAUTHORIZED)
-                    .body(new Gson().toJson(response));
+        try {
+
+            String payload = "{\"username\":\"" + username + "\"}";
+            if(!signatureCheck.isRequestFromTrustedSource(signature, payload)) {
+                response.setMessage("Not authorised.");
+                return ResponseEntity
+                        .status(HttpStatus.UNAUTHORIZED)
+                        .body(new Gson().toJson(response));
+            }
+            System.out.println("Request is from a trusted source.");
+
+            CrmSendReceiveData account = crmAccountAgent.getAccountIdAndAttributesByUsername(username);
+            String id = account.id;
+
+            CrmSendReceiveMany list = crmMaskEmailAgent.getMaskEmailsListByUserId(id);
+
+            return ResponseEntity.status(HttpStatus.OK).body(new Gson().toJson(list));
         }
-        System.out.println("Request is from a trusted source.");
+        catch (Exception e) {
+            System.out.println("Something went wrong in MaskEmailController/maskEmailsList.");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Something went wrong in MaskEmailController/maskEmailsList.");
+        }
 
-
-        return ResponseEntity.status(HttpStatus.OK).body("username : " + username + username + "kooni.");
     }
 }

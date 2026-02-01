@@ -76,33 +76,6 @@ public class CrmAccountAgent {
 //        return "mocked-account-id"; // Replace with actual implementation
     }
 
-    public ResponseEntity<String> makeNewMaskEmailRecordInCRM(CrmSendReceiveData crmAccount, String requestedEmail) {
-        System.out.println("accountIdAndAttributes (L79@CrmAccountAgent): " + crmAccount);
-
-        String crmAccountId = crmAccount.id;
-
-        try {
-            //todo; Check if the user has already reached the maximum number of mask emails.
-
-            //todo: make a new Mask Email record on CRM
-            CrmAttributeMaskEmailCreate newMaskEmailAttributes = new CrmAttributeMaskEmailCreate(crmAccountId, requestedEmail);
-            CrmSendReceiveData newMaskEmailData = new CrmSendReceiveData(CRM_Mask_Email_Module_Name, newMaskEmailAttributes);
-            CrmSendReceiveSingle newMaskEmail = new CrmSendReceiveSingle(newMaskEmailData);
-
-            String url = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl;
-
-            String token = authentication.getAuthenticationToken();
-            String bodyJson = new Gson().toJson(newMaskEmail);
-
-            return HttpRequest.postReturnResponseEntity(url, bodyJson, token);
-        }
-        catch (Exception e) {
-            return ResponseEntity
-                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error, " + e.getMessage());
-        }
-    }
-
     public CrmSendReceiveData[] getAccountsMaskEmails(String account_id) {
         String url = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl +"/" + CRM_Mask_Email_Module_Name +
                 "?filter[account_id_c][eq]=" + account_id;
@@ -127,11 +100,6 @@ public class CrmAccountAgent {
     }
 
     public boolean isAccountAllowedToMakeNewMaskEmail(String account_id) {
-        if(this.getAccountsNumberOfMaskEmails(account_id) < maximumNumberOfEmailsPerUser) {
-            System.out.println("account is allowed to make a new mask email.");
-        } else {
-            System.out.println("not allowed to make a new mask email.");
-        }
         return this.getAccountsNumberOfMaskEmails(account_id) < maximumNumberOfEmailsPerUser;
     }
 }
