@@ -64,7 +64,7 @@ public class CrmMaskEmailAgent {
     }
 
     public CrmSendReceiveMany getMaskEmailsListByUserId(String crmAccountId) {
-        String crmUrl = CRM_API_ServerUrl + CRM_API_AllModulesUrl + "/" +
+        String crmUrl = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl + "/" +
                 CRM_Mask_Email_Module_Name + "?filter[account_id_c][eq]=" + crmAccountId;
         String listJson = HttpRequest.get(crmUrl, authentication.getAuthenticationToken());
         System.out.println("listJson: " + listJson);
