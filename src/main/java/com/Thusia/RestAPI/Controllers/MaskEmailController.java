@@ -184,7 +184,7 @@ public class MaskEmailController {
 
             ResponseEntity<String> crmResponse = crmMaskEmailAgent.delete(maskEmailId);
 
-            if(crmResponse.getStatusCode().toString().equals("201")) {
+            if(crmResponse.getStatusCode().toString().equals("200")) {
                 //Try to delete the email from James too:
                 if(jamesEmailAgent.deleteEmail(maskEmailId)) {
                     System.out.println("Email deleted successfully in both CRM and James.");

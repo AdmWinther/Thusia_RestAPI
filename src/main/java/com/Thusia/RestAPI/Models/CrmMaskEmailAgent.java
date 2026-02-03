@@ -94,7 +94,7 @@ public class CrmMaskEmailAgent {
 
             String listJson = HttpRequest.patch(crmUrl, bodyJson, token);
             System.out.println("listJson: " + listJson);
-            return ResponseEntity.ok(listJson);
+            return ResponseEntity.status(HttpStatus.OK).body(listJson);
         } catch (Exception e) {
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
