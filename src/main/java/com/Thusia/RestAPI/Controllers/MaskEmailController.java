@@ -55,10 +55,6 @@ public class MaskEmailController {
                     .body("The email address field is empty.");
         }
 
-        if(requestBody.getName().isEmpty()) {
-            requestBody.setName("None");
-        }
-
         // Verify if the request is from a trusted source
         SimpleResponseMessage response = new SimpleResponseMessage("");
         String payload = "{\"username\":\"" + requestBody.getUsername() +  "\",\"name\":\"" + requestBody.getName() + "\",\"requestedEmail\":\"" + requestBody.getRequestedEmail() + "\"}";
@@ -186,7 +182,18 @@ public class MaskEmailController {
             }
             System.out.println("Request is from a trusted source.");
 
-            return crmMaskEmailAgent.delete(maskEmailId);
+            ResponseEntity<String> crmResponse = crmMaskEmailAgent.delete(maskEmailId);
+
+            if(crmResponse.getStatusCode().toString().equals("200")) {
+                //Try to delete the email from James too:
+                if(jamesEmailAgent.deleteEmail(maskEmailId)) {
+                    response.setMessage("Email deleted successfully.");
+                } else  {
+                    System.out.println("!!!!! - WARNING - CRM record is deleted but email could not be deleted.");
+                    response.setMessage("Server internal error.");
+                }
+            }
+            return ResponseEntity.status(HttpStatus.OK).body(new Gson().toJson(response));
         }
         catch (Exception e) {
             System.out.println("Something went wrong in MaskEmailController/maskEmailsList.");

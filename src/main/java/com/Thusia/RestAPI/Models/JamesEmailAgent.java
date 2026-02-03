@@ -137,6 +137,39 @@ public class JamesEmailAgent {
         }
     }
 
+    public boolean deleteEmail(String emailAddress) {
+        System.out.println("***deleteEmail in JAMES: " + emailAddress);
+
+        try {
+            String deleteMail = EMAIL_API_ServerUrl + ":" + EMAIL_API_ServerPort + "/users/" + emailAddress;
+            System.out.println("deleteMail_URL: " + deleteMail);
+            URL url = new URL(deleteMail);
+            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+
+            connection.setRequestMethod("DELETE");
+
+            // Set request headers if needed
+            connection.setRequestProperty("Accept", "application/json");
+            connection.setRequestProperty("Content-Type", "application/json");
+
+            // Delete a user
+            // curl -XDELETE http://ip:port/users/{userToBeDeleted}
+            //
+            // Response codes:
+            //
+            // 204: The user was successfully deleted
+            int responseCode = connection.getResponseCode();
+            if(responseCode == 204) {
+                return true;
+            } else {
+                return false;
+            }
+        } catch (Exception e) {
+            System.out.println("Error" + e.getMessage());
+            return false;
+        }
+    }
+
     public ResponseEntity<String> setForwarding(String destinationEmail, String requestedEmail) {
         try {
             String forwardingUrl = EMAIL_API_ServerUrl + ":" + EMAIL_API_ServerPort + "/address/forwards/" + requestedEmail +
