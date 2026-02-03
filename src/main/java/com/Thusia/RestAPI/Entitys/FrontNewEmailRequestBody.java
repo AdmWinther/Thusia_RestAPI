@@ -16,4 +16,8 @@ public class FrontNewEmailRequestBody {
     public String getRequestedEmail() {
         return requestedEmail;
     }
+
+    public void setName(String newName) {
+        this.name = newName;
+    }
 }

@@ -55,6 +55,10 @@ public class MaskEmailController {
                     .body("The email address field is empty.");
         }
 
+        if(requestBody.getName().isEmpty()) {
+            requestBody.setName("None");
+        }
+
         // Verify if the request is from a trusted source
         SimpleResponseMessage response = new SimpleResponseMessage("");
         String payload = "{\"username\":\"" + requestBody.getUsername() +  "\",\"name\":\"" + requestBody.getName() + "\",\"requestedEmail\":\"" + requestBody.getRequestedEmail() + "\"}";
@@ -136,7 +140,9 @@ public class MaskEmailController {
             CrmSendReceiveData account = crmAccountAgent.getAccountIdAndAttributesByUsername(username);
             String id = account.id;
 
-            CrmSendReceiveMany list = crmMaskEmailAgent.getMaskEmailsListByUserId(id);
+            CrmSendReceiveData[] list = crmMaskEmailAgent.getMaskEmailsListByUserId(id);
+            //todo: list have the attribute for the mask emails of the user.
+            // Make a clean list of mask emails before sending that to Joomla.
 
             return ResponseEntity.status(HttpStatus.OK).body(new Gson().toJson(list));
         }
@@ -145,5 +151,46 @@ public class MaskEmailController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Something went wrong in MaskEmailController/maskEmailsList.");
         }
 
+
+    }
+
+    @DeleteMapping("")
+    public ResponseEntity<String> deleteEmail(@RequestHeader("X-Signature") String signature, @RequestParam String account_id, @RequestParam String maskEmailId) {
+        System.out.println("DELETE MaskEmailsList is called.");
+
+        if(account_id.isEmpty()) {
+            System.out.println("Account ID is empty.");
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("The account_id param is not supplied.");
+        }
+
+        if(maskEmailId.isEmpty()) {
+            System.out.println("Email ID is empty.");
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("The maskEmailId param is not supplied.");
+        }
+
+        SimpleResponseMessage response = new SimpleResponseMessage("");
+
+        try {
+
+            String payload = "{\"account_id\":\"" + account_id + "\",\"maskEmailId\":\""+maskEmailId+"\"}";
+            if(!signatureCheck.isRequestFromTrustedSource(signature, payload)) {
+                System.out.println("Signature check failed.");
+                response.setMessage("Not authorised.");
+                return ResponseEntity
+                        .status(HttpStatus.UNAUTHORIZED)
+                        .body(new Gson().toJson(response));
+            }
+            System.out.println("Request is from a trusted source.");
+
+            return crmMaskEmailAgent.delete(maskEmailId);
+        }
+        catch (Exception e) {
+            System.out.println("Something went wrong in MaskEmailController/maskEmailsList.");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Something went wrong in MaskEmailController/maskEmailsList.");
+        }
     }
 }

@@ -238,14 +238,17 @@ public class HttpRequest {
             String inputLine;
             StringBuilder responseBody = new StringBuilder();
 
+
             while ((inputLine = in.readLine()) != null) {
                 responseBody.append(inputLine);
             }
             in.close();
 
+
             // Specify the request method
             // Get the response code
             int responseCode = connection.getResponseCode();
+
 
             // Read the response
             int[] acceptableResponseCodes = new int[]{
@@ -256,6 +259,7 @@ public class HttpRequest {
             // Read the response
             if (Arrays.stream(acceptableResponseCodes).anyMatch(code -> code == responseCode)) {   // 200, 201 or 204
 
+
                 // Print response code
                 System.out.println("Response Code (HttpRequest.post line 181): " + connection.getResponseCode());
                 // Read response
@@ -264,6 +268,8 @@ public class HttpRequest {
 //                System.out.println("Response Body (HttpRequest.post line 102): " + responseBody.toString());
                 return responseBody.toString();
             } else {
+
+
                 //Throw an exception if the response code is not OK or NO_CONTENT
                 throw new Exception("POST request failed, HttpRequest.java line 189. ResponseCode: " + responseCode + " " + connection.getResponseMessage());
 //                System.out.println("{\"Error\": \"POST request failed, HttpRequest.java line 101. ResponseCode: "+responseCode + " " + connection.getResponseMessage()+"\"}");
@@ -271,6 +277,7 @@ public class HttpRequest {
             }
 
         } catch (Exception e) {
+
             e.printStackTrace();
             throw new RuntimeException("POST request failed. HttpRequest.java line 196. Error Message: " + e.getMessage());
 //            return ("{\"Error\": \"POST request failed. HttpRequest.java line 106. Error Message: " + e.getMessage() + "\"}");

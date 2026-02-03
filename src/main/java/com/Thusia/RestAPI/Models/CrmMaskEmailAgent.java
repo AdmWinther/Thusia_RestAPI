@@ -1,9 +1,6 @@
 package com.Thusia.RestAPI.Models;
 
-import com.Thusia.RestAPI.Entitys.CrmAttributeMaskEmailCreate;
-import com.Thusia.RestAPI.Entitys.CrmSendReceiveData;
-import com.Thusia.RestAPI.Entitys.CrmSendReceiveMany;
-import com.Thusia.RestAPI.Entitys.CrmSendReceiveSingle;
+import com.Thusia.RestAPI.Entitys.*;
 import com.Thusia.RestAPI.Toolbox.Authentication;
 import com.Thusia.RestAPI.Toolbox.CrmModuleQueryResultItemDeserializer;
 import com.Thusia.RestAPI.Toolbox.HttpTools.HttpRequest;
@@ -63,7 +60,7 @@ public class CrmMaskEmailAgent {
         }
     }
 
-    public CrmSendReceiveMany getMaskEmailsListByUserId(String crmAccountId) {
+    public CrmSendReceiveData[] getMaskEmailsListByUserId(String crmAccountId) {
         String crmUrl = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl + "/" +
                 CRM_Mask_Email_Module_Name + "?filter[account_id_c][eq]=" + crmAccountId;
         String listJson = HttpRequest.get(crmUrl, authentication.getAuthenticationToken());
@@ -75,6 +72,37 @@ public class CrmMaskEmailAgent {
                 .create();
 
         // Parse the JSON
-        return gson.fromJson(listJson, CrmSendReceiveMany.class);
+        CrmSendReceiveMany receiveMany = gson.fromJson(listJson, CrmSendReceiveMany.class);
+        CrmSendReceiveData[] array = receiveMany.data;
+        System.out.println("CrmSendReceiveData-0: " + array[0]);
+        return array;
+    }
+
+    public ResponseEntity<String> delete(String maskEmailId) {
+        System.out.println("DELETE method of CrmMaskEmailAgent is called.");
+        String crmUrl = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl;
+        System.out.println("crmUrl: " + crmUrl);
+        try {
+            CrmSendReceiveSingle body = new CrmSendReceiveSingle(new CrmSendReceiveData());
+            body.data.type = CRM_Mask_Email_Module_Name;
+            body.data.id = maskEmailId;
+            body.data.attributes = new CrmAttributeDelete();
+
+            String bodyJson = new Gson().toJson(body);
+            System.out.println("bodyJson : " + bodyJson);
+
+            String token = authentication.getAuthenticationToken();
+
+            System.out.println("Token is generated: ");
+
+            String listJson = HttpRequest.patch(crmUrl, bodyJson, token);
+            System.out.println("listJson: " + listJson);
+            return ResponseEntity.ok(listJson);
+        } catch (Exception e) {
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error, " + e.getMessage());
+        }
+
     }
 }
