@@ -184,16 +184,19 @@ public class MaskEmailController {
 
             ResponseEntity<String> crmResponse = crmMaskEmailAgent.delete(maskEmailId);
 
-            if(crmResponse.getStatusCode().toString().equals("200")) {
+            if(crmResponse.getStatusCode().toString().equals("201")) {
                 //Try to delete the email from James too:
                 if(jamesEmailAgent.deleteEmail(maskEmailId)) {
-                    response.setMessage("Email deleted successfully.");
+                    System.out.println("Email deleted successfully in both CRM and James.");
+                    return ResponseEntity.status(HttpStatus.OK).body("Email is deleted successfully.");
                 } else  {
                     System.out.println("!!!!! - WARNING - CRM record is deleted but email could not be deleted.");
-                    response.setMessage("Server internal error.");
+                    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Server internal error.");
                 }
+            } else {
+                System.out.println("Failed to delete email in CRM. James is not affected.");
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("CRM Server internal error.");
             }
-            return ResponseEntity.status(HttpStatus.OK).body(new Gson().toJson(response));
         }
         catch (Exception e) {
             System.out.println("Something went wrong in MaskEmailController/maskEmailsList.");
