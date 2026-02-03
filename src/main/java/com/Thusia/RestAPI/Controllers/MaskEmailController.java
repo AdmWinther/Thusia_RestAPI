@@ -140,7 +140,7 @@ public class MaskEmailController {
             CrmSendReceiveData account = crmAccountAgent.getAccountIdAndAttributesByUsername(username);
             String id = account.id;
 
-            CrmSendReceiveData[] list = crmMaskEmailAgent.getMaskEmailsListByUserId(id);
+            CrmSendReceiveMany list = crmMaskEmailAgent.getMaskEmailsListByUserId(id);
             //todo: list have the attribute for the mask emails of the user.
             // Make a clean list of mask emails before sending that to Joomla.
 

@@ -60,7 +60,7 @@ public class CrmMaskEmailAgent {
         }
     }
 
-    public CrmSendReceiveData[] getMaskEmailsListByUserId(String crmAccountId) {
+    public CrmSendReceiveMany getMaskEmailsListByUserId(String crmAccountId) {
         String crmUrl = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl + "/" +
                 CRM_Mask_Email_Module_Name + "?filter[account_id_c][eq]=" + crmAccountId;
         String listJson = HttpRequest.get(crmUrl, authentication.getAuthenticationToken());
@@ -72,10 +72,7 @@ public class CrmMaskEmailAgent {
                 .create();
 
         // Parse the JSON
-        CrmSendReceiveMany receiveMany = gson.fromJson(listJson, CrmSendReceiveMany.class);
-        CrmSendReceiveData[] array = receiveMany.data;
-        System.out.println("CrmSendReceiveData-0: " + array[0]);
-        return array;
+        return gson.fromJson(listJson, CrmSendReceiveMany.class);
     }
 
     public ResponseEntity<String> delete(String maskEmailId) {
