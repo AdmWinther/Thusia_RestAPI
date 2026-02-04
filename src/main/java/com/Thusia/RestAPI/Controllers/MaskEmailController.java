@@ -171,7 +171,7 @@ public class MaskEmailController {
         SimpleResponseMessage response = new SimpleResponseMessage("");
 
         try {
-
+            // Control if the request is comming from a trusted source, Joomla.
             String payload = "{\"account_id\":\"" + account_id + "\",\"maskEmailId\":\""+maskEmailId+"\"}";
             if(!signatureCheck.isRequestFromTrustedSource(signature, payload)) {
                 System.out.println("Signature check failed.");
@@ -182,11 +182,17 @@ public class MaskEmailController {
             }
             System.out.println("Request is from a trusted source.");
 
+            //Try removing the Mask Email Record in CRM
             ResponseEntity<String> crmResponse = crmMaskEmailAgent.delete(maskEmailId);
 
-            if(crmResponse.getStatusCode().toString().equals("200")) {
+            System.out.println("In controller, we see the status code as: " + crmResponse.getStatusCode());
+            // If operation was successful in CRM, try to remove the email from Apache James too
+            if(crmResponse.getStatusCode().toString().equals("201 CREATED")) {
+                System.out.println("CRM removed successfully.");
                 //Try to delete the email from James too:
-                if(jamesEmailAgent.deleteEmail(maskEmailId)) {
+                boolean jamesResult = jamesEmailAgent.deleteEmail(maskEmailId);
+                System.out.println("jamesResult is: " + jamesResult);
+                if(jamesResult) {
                     System.out.println("Email deleted successfully in both CRM and James.");
                     return ResponseEntity.status(HttpStatus.OK).body("Email is deleted successfully.");
                 } else  {

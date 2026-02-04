@@ -86,15 +86,13 @@ public class CrmMaskEmailAgent {
             body.data.attributes = new CrmAttributeDelete();
 
             String bodyJson = new Gson().toJson(body);
-            System.out.println("bodyJson : " + bodyJson);
+            System.out.println("CrmMaskEmailAgent.delete request body JSON : " + bodyJson);
 
             String token = authentication.getAuthenticationToken();
-
-            System.out.println("Token is generated: ");
-
-            String listJson = HttpRequest.patch(crmUrl, bodyJson, token);
-            System.out.println("listJson: " + listJson);
-            return ResponseEntity.status(HttpStatus.OK).body(listJson);
+            System.out.println("Sending request to the CRM API");
+            String CrmResponseToDeletestatusCode = HttpRequest.patchNoContentResponseReturnsStatusCode(crmUrl, bodyJson, token);
+            System.out.println("CRM response to delete with Status Code: " + CrmResponseToDeletestatusCode);
+            return ResponseEntity.status(HttpStatus.CREATED).body(CrmResponseToDeletestatusCode);
         } catch (Exception e) {
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)

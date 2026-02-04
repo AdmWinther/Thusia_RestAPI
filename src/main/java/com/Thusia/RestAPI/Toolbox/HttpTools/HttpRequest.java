@@ -229,12 +229,15 @@ public class HttpRequest {
             try (OutputStream os = connection.getOutputStream()) {
                 os.write(jsonBody.getBytes());
                 os.flush();
+            } catch (Exception e) {
+                System.out.println("getting OutputStream failed.");
+                throw new RuntimeException("getting OutputStream failed.");
             }
-
             // Read the response properly
             BufferedReader in = new BufferedReader(
                     new InputStreamReader(connection.getInputStream())
             );
+
             String inputLine;
             StringBuilder responseBody = new StringBuilder();
 
@@ -249,7 +252,6 @@ public class HttpRequest {
             // Get the response code
             int responseCode = connection.getResponseCode();
 
-
             // Read the response
             int[] acceptableResponseCodes = new int[]{
                     HttpURLConnection.HTTP_OK, // 200
@@ -261,17 +263,15 @@ public class HttpRequest {
 
 
                 // Print response code
-                System.out.println("Response Code (HttpRequest.post line 181): " + connection.getResponseCode());
+                System.out.println("PATCH Response Code (HttpRequest.PATCH line 264): " + connection.getResponseCode());
                 // Read response
 //                System.out.println("Response Message (HttpRequest.post line 100): " + connection.getResponseMessage());
                 //read the response body
 //                System.out.println("Response Body (HttpRequest.post line 102): " + responseBody.toString());
                 return responseBody.toString();
             } else {
-
-
                 //Throw an exception if the response code is not OK or NO_CONTENT
-                throw new Exception("POST request failed, HttpRequest.java line 189. ResponseCode: " + responseCode + " " + connection.getResponseMessage());
+                throw new Exception("PATCH request failed, HttpRequest.java line 274. ResponseCode: " + responseCode + " " + connection.getResponseMessage());
 //                System.out.println("{\"Error\": \"POST request failed, HttpRequest.java line 101. ResponseCode: "+responseCode + " " + connection.getResponseMessage()+"\"}");
 //                return ("{\"Error\": \"POST request failed, HttpRequest.java line 101. ResponseCode: "+responseCode + " " + connection.getResponseMessage()+"\"}");
             }
@@ -284,7 +284,74 @@ public class HttpRequest {
         }
     }
 
-    public static String delete(String deleteAccountUrl, String token) {
+    public static String patchNoContentResponseReturnsStatusCode(String serverUrl, String jsonBody, String token) {
+        try {
+
+            URL url = new URL(serverUrl);
+            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+
+            connection.setRequestMethod("POST");
+
+
+            // Set request headers if needed
+            connection.setRequestProperty("Content-Type", "application/json");
+            connection.setRequestProperty("Accept", "application/json");
+            connection.setRequestProperty("Accept-Encoding", "gzip, deflate, br");
+            connection.setRequestProperty("X-HTTP-Method-Override", "PATCH"); // Override to PATCH method
+            connection.setRequestProperty("Authorization", token);
+
+
+            // Set request body if provided
+            connection.setDoOutput(true); // Enable output for request body
+            // Define request body
+
+
+            try (OutputStream os = connection.getOutputStream()) {
+                os.write(jsonBody.getBytes());
+                os.flush();
+            } catch (Exception e) {
+                System.out.println("Sending OutputStream failed.");
+                throw new RuntimeException("Sending OutputStream failed.");
+            }
+
+
+            // Specify the request method
+            // Get the response code
+            int responseCode = connection.getResponseCode();
+
+            // Read the response
+            int[] acceptableResponseCodes = new int[]{
+                    HttpURLConnection.HTTP_OK, // 200
+                    HttpURLConnection.HTTP_CREATED, // 201
+                    HttpURLConnection.HTTP_NO_CONTENT // 204
+            };
+            // Read the response
+            if (Arrays.stream(acceptableResponseCodes).anyMatch(code -> code == responseCode)) {   // 200, 201 or 204
+
+
+                // Print response code
+                System.out.println("patchNoContentResponse Response Code (HttpRequest.PATCH line 264): " + connection.getResponseCode());
+                // Read response
+//                System.out.println("Response Message (HttpRequest.post line 100): " + connection.getResponseMessage());
+                //read the response body
+//                System.out.println("Response Body (HttpRequest.post line 102): " + responseBody.toString());
+                return String.valueOf(responseCode);
+            } else {
+                //Throw an exception if the response code is not OK or NO_CONTENT
+                throw new Exception("PATCH request failed, HttpRequest.java line 274. ResponseCode: " + responseCode + " " + connection.getResponseMessage());
+//                System.out.println("{\"Error\": \"POST request failed, HttpRequest.java line 101. ResponseCode: "+responseCode + " " + connection.getResponseMessage()+"\"}");
+//                return ("{\"Error\": \"POST request failed, HttpRequest.java line 101. ResponseCode: "+responseCode + " " + connection.getResponseMessage()+"\"}");
+            }
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+            throw new RuntimeException("POST request failed. HttpRequest.java line 196. Error Message: " + e.getMessage());
+//            return ("{\"Error\": \"POST request failed. HttpRequest.java line 106. Error Message: " + e.getMessage() + "\"}");
+        }
+    }
+
+    public static String deleteRepliesString(String deleteAccountUrl, String token) {
         try {
             URL url = new URL(deleteAccountUrl);
             HttpURLConnection connection = (HttpURLConnection) url.openConnection();

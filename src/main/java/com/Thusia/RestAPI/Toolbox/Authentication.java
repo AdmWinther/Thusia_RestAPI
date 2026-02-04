@@ -28,7 +28,7 @@ public class Authentication {
 
         Gson gson = new Gson();
         CrmAuthenticationResponseBody responseBody = gson.fromJson(authenticationResponse, CrmAuthenticationResponseBody.class);
-        System.out.println("Token (Authentication.getAuthenticationToken line 28): " + responseBody.getAccessToken());
+        //System.out.println("Token (Authentication.getAuthenticationToken line 28): " + responseBody.getAccessToken());
         return responseBody.getAccessToken();
     }
 }
