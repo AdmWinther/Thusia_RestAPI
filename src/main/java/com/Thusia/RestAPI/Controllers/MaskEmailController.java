@@ -151,7 +151,7 @@ public class MaskEmailController {
     }
 
     @DeleteMapping("")
-    public ResponseEntity<String> deleteEmail(@RequestHeader("X-Signature") String signature, @RequestParam String account_id, @RequestParam String maskEmailId) {
+    public ResponseEntity<String> deleteEmail(@RequestHeader("X-Signature") String signature, @RequestParam String account_id, @RequestParam String maskEmailId, @RequestParam String maskEmailAddress) {
         System.out.println("DELETE MaskEmailsList is called.");
 
         if(account_id.isEmpty()) {
@@ -168,11 +168,18 @@ public class MaskEmailController {
                     .body("The maskEmailId param is not supplied.");
         }
 
+        if(maskEmailAddress.isEmpty()) {
+            System.out.println("Email Address is empty.");
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("The maskEmailAddress param is not supplied.");
+        }
+
         SimpleResponseMessage response = new SimpleResponseMessage("");
 
         try {
             // Control if the request is comming from a trusted source, Joomla.
-            String payload = "{\"account_id\":\"" + account_id + "\",\"maskEmailId\":\""+maskEmailId+"\"}";
+            String payload = "{\"account_id\":\"" + account_id + "\",\"maskEmailId\":\""+maskEmailId+ "\",\"maskEmailAddress\":\""+maskEmailAddress+"\"}";
             if(!signatureCheck.isRequestFromTrustedSource(signature, payload)) {
                 System.out.println("Signature check failed.");
                 response.setMessage("Not authorised.");
@@ -190,7 +197,7 @@ public class MaskEmailController {
             if(crmResponse.getStatusCode().toString().equals("201 CREATED")) {
                 System.out.println("CRM removed successfully.");
                 //Try to delete the email from James too:
-                boolean jamesResult = jamesEmailAgent.deleteEmail(maskEmailId);
+                boolean jamesResult = jamesEmailAgent.deleteEmail(maskEmailAddress);
                 System.out.println("jamesResult is: " + jamesResult);
                 if(jamesResult) {
                     System.out.println("Email deleted successfully in both CRM and James.");
