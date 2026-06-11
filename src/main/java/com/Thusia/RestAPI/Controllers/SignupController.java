@@ -46,22 +46,17 @@ public class SignupController {
     //Receive the email address and full name from the header
     public ResponseEntity<String> checkIfEmailUsedForAnotherAccount(@RequestBody FrontSignupRequestBody frontSignupRequestBody) {
 
-        System.out.println("Signup is called.");
         SimpleResponseMessage response = new SimpleResponseMessage("");
 
         String emailAddress = frontSignupRequestBody.getEmailAddress();
-        System.out.println("Email address: " + emailAddress);
 
         String firstName = frontSignupRequestBody.getFirstName();
-        System.out.println("First name: " + firstName);
 
         String lastName = frontSignupRequestBody.getLastName();
-        System.out.println("First name: " + lastName);
 
         // The industry field is used to store the password.
         // Password is received in hashed form from Joomla.
         String password= frontSignupRequestBody.getPassword();
-        System.out.println("Password Un-hash: " + password);
 
         String url = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl + "/" + CRM_NewAccountModuleName +"/";
         String token;

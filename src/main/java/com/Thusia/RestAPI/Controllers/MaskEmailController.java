@@ -147,7 +147,6 @@ public class MaskEmailController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Something went wrong in MaskEmailController/maskEmailsList.");
         }
 
-
     }
 
     @DeleteMapping("")
@@ -169,7 +168,7 @@ public class MaskEmailController {
         }
 
         if(maskEmailAddress.isEmpty()) {
-            System.out.println("Email Address is empty.");
+            System.out.println("maskEmailAddress Address is empty.");
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
                     .body("The maskEmailAddress param is not supplied.");

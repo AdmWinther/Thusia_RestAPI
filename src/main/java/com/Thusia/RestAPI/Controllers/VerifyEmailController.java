@@ -73,15 +73,7 @@ public class VerifyEmailController {
         try {
             System.out.println("Fetching account info from CRM for Account_ID: " + userId);
             String responseJson = HttpRequest.get(url, token);
-            //#########################
-//            Gson gson = new Gson();
-//            // Deserialize the JSON response into CrmModuleQueryResultSingle
-//            //because CrmModuleQueryResultSingle is a generic class, we need to specify the type
-//            Type type = new TypeToken<CrmModuleQueryResultSingle<CrmAccountAttributes>>() {}.getType();
-//
-//            CrmModuleQueryResultSingle<CrmAccountAttributes> crmModuleQueryResultSingle =
-//                    gson.fromJson(responseJson, type);
-            //######################
+
             // Create Gson with the custom deserializer
             System.out.println("responseJson L89@VerifyEmailController: " + responseJson);
             Gson gson = new GsonBuilder()
