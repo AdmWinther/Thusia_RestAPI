@@ -181,28 +181,6 @@ public class SignupController {
             System.out.println("jsonBody: " + jsonBody);
             String signupResponse = HttpRequest.postReturnString(registerNewAccountURL, jsonBody, token);
 
-            try {
-                SesClient sesClient = SesClient.builder().build();
-                VerifyEmailIdentityRequest request = VerifyEmailIdentityRequest.builder()
-                        .emailAddress(emailAddress)
-                        .build();
-                VerifyEmailIdentityResponse sesResponse = sesClient.verifyEmailIdentity(request);
-                if(sesResponse.sdkHttpResponse().isSuccessful()) {
-                    System.out.println("A request is sent to AWS SES to verify the email address: " + emailAddress);
-                } else {
-                    response.setMessage("Error sending request to AWS SES to verify identity. AWS SES response: " + sesResponse.sdkHttpResponse().toString());
-                    System.out.println(response.getMessage());
-                    return ResponseEntity
-                            .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                            .body(new Gson().toJson(response));
-                }
-            } catch (Exception e) {
-                response.setMessage("Error sending request to AWS SES to verify identity: " + e.getMessage());
-                System.out.println(response.getMessage());
-                return ResponseEntity
-                        .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                        .body(new Gson().toJson(response));
-            }
             response.setMessage(
                     "The account is created. Please Check your mailbox to verify your email address. Please note that the email will be sent from amazonses.com domain."
             );
