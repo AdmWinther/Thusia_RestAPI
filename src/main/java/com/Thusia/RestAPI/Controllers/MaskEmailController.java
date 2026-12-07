@@ -83,22 +83,27 @@ public class MaskEmailController {
             if (crmAccountAgent.isAccountAllowedToMakeNewMaskEmail(crmAccount.id)) {
                 System.out.println("It seems that the account is allowed to make a new email.");
 
-                //add the new email to the account records in CRM
-                ResponseEntity<String> crmResult = crmMaskEmailAgent.makeNewMaskEmailRecordInCRM(crmAccount , requestBody.getRequestedEmail(), requestBody.getName());
-                System.out.println("MaskEmail record is made in CRM");
-
+                // Mailbox first, CRM record second: if CRM fails, the mailbox is rolled back,
+                // so neither system is left with a mask the other doesn't know about.
                 ResponseEntity<String> makeNewMailbox = jamesEmailAgent.addNewEmail(requestBody.getRequestedEmail());
-                System.out.println(makeNewMailbox.getStatusCode());
-                if(makeNewMailbox.getStatusCode().toString().equals("200")) {
-                    return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("James did not want to make the mailbox." + makeNewMailbox.getBody());
-                } else {
-                    ResponseEntity<String> forwarding = jamesEmailAgent.setForwarding(requestBody.getUsername(), requestBody.getRequestedEmail());
-                    System.out.println("Result of making forwarding rule: " + forwarding.getStatusCode());
-                    // Make a record and add the email address to the account.
-                    return ResponseEntity
-                            .status(HttpStatus.OK)
-                            .body("Email account is made.");
+                System.out.println("James addNewEmail status: " + makeNewMailbox.getStatusCode());
+                if (!makeNewMailbox.getStatusCode().is2xxSuccessful()) {
+                    return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("James did not want to make the mailbox. " + makeNewMailbox.getBody());
                 }
+
+                ResponseEntity<String> crmResult = crmMaskEmailAgent.makeNewMaskEmailRecordInCRM(crmAccount, requestBody.getRequestedEmail(), requestBody.getName());
+                System.out.println("CRM makeNewMaskEmailRecord status: " + crmResult.getStatusCode());
+                if (!crmResult.getStatusCode().is2xxSuccessful()) {
+                    boolean rolledBack = jamesEmailAgent.deleteEmail(requestBody.getRequestedEmail());
+                    System.out.println("CRM record failed; James mailbox rolled back: " + rolledBack);
+                    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Could not register the mask email in CRM.");
+                }
+
+                ResponseEntity<String> forwarding = jamesEmailAgent.setForwarding(requestBody.getUsername(), requestBody.getRequestedEmail());
+                System.out.println("Result of making forwarding rule: " + forwarding.getStatusCode());
+                return ResponseEntity
+                        .status(HttpStatus.OK)
+                        .body("Email account is made.");
             } else {
                 System.out.println("Account is not allowed to make a new email.");
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Not allowed to make the NewEmail record.");
