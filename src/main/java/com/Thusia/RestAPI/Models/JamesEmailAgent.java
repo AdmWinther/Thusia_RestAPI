@@ -163,7 +163,7 @@ public class JamesEmailAgent {
             // 400: The user name or the payload is invalid
             // 409: The user name already exists
             int responseCode = connection.getResponseCode();
-            return ResponseEntity.status(HttpStatus.OK).body("For now we just make a message. Chang it" + responseCode);
+            return ResponseEntity.status(HttpStatus.OK).body("Forwarding rule is made for the new mask." + responseCode);
 
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Unexpected Error." + e.getMessage());

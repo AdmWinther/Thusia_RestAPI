@@ -103,7 +103,7 @@ public class MaskEmailController {
                 System.out.println("Result of making forwarding rule: " + forwarding.getStatusCode());
                 return ResponseEntity
                         .status(HttpStatus.OK)
-                        .body("Email account is made.");
+                        .body("Mask Email is made.");
             } else {
                 System.out.println("Account is not allowed to make a new email.");
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Not allowed to make the NewEmail record.");

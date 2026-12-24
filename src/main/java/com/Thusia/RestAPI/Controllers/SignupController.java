@@ -182,7 +182,7 @@ public class SignupController {
             String signupResponse = HttpRequest.postReturnString(registerNewAccountURL, jsonBody, token);
 
             response.setMessage(
-                    "The account is created. Please Check your mailbox to verify your email address. Please note that the email will be sent from amazonses.com domain."
+                    "The account is created. Please Check your mailbox to verify your email address. Please note that the email might end up in your spam folder."
             );
             System.out.println("Account created successfully in CRM.");
             return ResponseEntity
