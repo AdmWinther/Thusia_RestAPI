@@ -4,6 +4,11 @@ public class FrontNewEmailRequestBody {
     private String username;
     private String name;
     private String requestedEmail;
+    private String password;
+
+    public String getPassword() {
+        return password;
+    }
 
     public String getUsername() {
         return username;

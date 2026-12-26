@@ -19,4 +19,8 @@ public class CrmAttributeMailMaskReceive implements CrmAttributeInterface {
     private String mask_email;
     private String account_id_c;
     private String assignedtoaccount;
+
+    public String getMaskEmail() {
+        return mask_email;
+    }
 }

@@ -1,6 +1,9 @@
 package com.Thusia.RestAPI.Models;
 
 import com.Thusia.RestAPI.Toolbox.HttpTools.HttpRequest;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -9,6 +12,7 @@ import org.springframework.stereotype.Component;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
 @Component
@@ -78,7 +82,14 @@ public class JamesEmailAgent {
 
     }
 
-    public ResponseEntity<String> addNewEmail(String emailAddress) {
+    // {"password": "..."} with proper JSON escaping (passwords have no policy).
+    private static String passwordBody(String password) {
+        JsonObject body = new JsonObject();
+        body.addProperty("password", password);
+        return body.toString();
+    }
+
+    public ResponseEntity<String> addNewEmail(String emailAddress, String password) {
 
         try {
 
@@ -96,8 +107,8 @@ public class JamesEmailAgent {
             // Enable output to send request body
             connection.setDoOutput(true);
 
-            // Create JSON body
-            String jsonBody = "{\"password\":\"Password123!\"}";
+            // Create JSON body: the password the user chose in the new-mask form
+            String jsonBody = passwordBody(password);
 
             // Write the JSON body to the request
             connection.getOutputStream().write(jsonBody.getBytes("UTF-8"));
@@ -163,10 +174,71 @@ public class JamesEmailAgent {
             // 400: The user name or the payload is invalid
             // 409: The user name already exists
             int responseCode = connection.getResponseCode();
-            return ResponseEntity.status(HttpStatus.OK).body("Forwarding rule is made for the new mask." + responseCode);
-
+            if(connection.getResponseCode() == 204) {
+                return ResponseEntity.status(HttpStatus.OK).body("Forwarding rule is made for the new mask." + responseCode);
+            }
+            else
+            {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Unable to make forwarding rule.");
+            }
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Unexpected Error." + e.getMessage());
+        }
+    }
+
+    // Disable a mask: remove its forward to the real address. The mailbox stays and keeps
+    // receiving mail. James: DELETE /address/forwards/{base}/targets/{dest} -> 204.
+    public boolean removeForwarding(String destinationEmail, String maskEmail) {
+        try {
+            URL url = new URL(EMAIL_API_ServerUrl + ":" + EMAIL_API_ServerPort + "/address/forwards/" + maskEmail +
+                    "/targets/" + destinationEmail);
+            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+            connection.setRequestMethod("DELETE");
+            int responseCode = connection.getResponseCode();
+            System.out.println("James removeForwarding response code: " + responseCode);
+            return responseCode == 204;
+        } catch (Exception e) {
+            System.out.println("Error in removeForwarding: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // True if the mask has at least one forward target.
+    // James: GET /address/forwards/{base} -> 200 [{"mailAddress":...}], 404 when none.
+    public boolean isForwarding(String maskEmail) {
+        try {
+            URL url = new URL(EMAIL_API_ServerUrl + ":" + EMAIL_API_ServerPort + "/address/forwards/" + maskEmail);
+            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+            connection.setRequestMethod("GET");
+            connection.setRequestProperty("Accept", "application/json");
+            if (connection.getResponseCode() != 200) {
+                return false;
+            }
+            String body = new String(connection.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+            JsonArray targets = JsonParser.parseString(body).getAsJsonArray();
+            return targets.size() > 0;
+        } catch (Exception e) {
+            System.out.println("Error in isForwarding: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // Change the login password of an existing mailbox.
+    // James: PUT /users/{user}?force {"password":...} -> 204 (without ?force an existing user gives 409).
+    public boolean changePassword(String emailAddress, String password) {
+        try {
+            URL url = new URL(EMAIL_API_ServerUrl + ":" + EMAIL_API_ServerPort + "/users/" + emailAddress + "?force");
+            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+            connection.setRequestMethod("PUT");
+            connection.setRequestProperty("Content-Type", "application/json");
+            connection.setDoOutput(true);
+            connection.getOutputStream().write(passwordBody(password).getBytes(StandardCharsets.UTF_8));
+            int responseCode = connection.getResponseCode();
+            System.out.println("James changePassword response code: " + responseCode);
+            return responseCode == 204;
+        } catch (Exception e) {
+            System.out.println("Error in changePassword: " + e.getMessage());
+            return false;
         }
     }
 

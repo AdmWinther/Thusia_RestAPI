@@ -6,6 +6,8 @@ import com.Thusia.RestAPI.Models.CrmMaskEmailAgent;
 import com.Thusia.RestAPI.Models.JamesEmailAgent;
 import com.Thusia.RestAPI.Models.SignatureCheck;
 import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -46,25 +48,33 @@ public class MaskEmailController {
     @Autowired
     private JamesEmailAgent jamesEmailAgent;
 
-    @PostMapping("")
-    public ResponseEntity<String> createNewMailbox(@RequestHeader("X-Signature") String signature, @RequestBody FrontNewEmailRequestBody requestBody) {
+    private ResponseEntity<String> notAuthorised() {
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(new Gson().toJson(new SimpleResponseMessage("Not authorised.")));
+    }
 
-        if(requestBody.getRequestedEmail().isEmpty()) {
+    // The signature is checked over the raw body, exactly as Joomla signed it, so values
+    // with quotes, backslashes or non-ASCII characters (e.g. passwords) still verify.
+    @PostMapping("")
+    public ResponseEntity<String> createNewMailbox(@RequestHeader("X-Signature") String signature, @RequestBody String rawBody) {
+
+        if (!signatureCheck.isRequestFromTrustedSource(signature, rawBody)) {
+            return notAuthorised();
+        }
+        System.out.println("Request is from a trusted source.");
+        FrontNewEmailRequestBody requestBody = new Gson().fromJson(rawBody, FrontNewEmailRequestBody.class);
+
+        if (requestBody.getRequestedEmail() == null || requestBody.getRequestedEmail().isEmpty()) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
                     .body("The email address field is empty.");
         }
-
-        // Verify if the request is from a trusted source
-        SimpleResponseMessage response = new SimpleResponseMessage("");
-        String payload = "{\"username\":\"" + requestBody.getUsername() +  "\",\"name\":\"" + requestBody.getName() + "\",\"requestedEmail\":\"" + requestBody.getRequestedEmail() + "\"}";
-        if(!signatureCheck.isRequestFromTrustedSource(signature, payload)) {
-            response.setMessage("Not authorised.");
+        if (requestBody.getPassword() == null || requestBody.getPassword().isEmpty()) {
             return ResponseEntity
-                    .status(HttpStatus.UNAUTHORIZED)
-                    .body(new Gson().toJson(response));
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("The password field is empty.");
         }
-        System.out.println("Request is from a trusted source.");
 
         try {
             // Get the user account ID from CRM based on the username
@@ -85,7 +95,7 @@ public class MaskEmailController {
 
                 // Mailbox first, CRM record second: if CRM fails, the mailbox is rolled back,
                 // so neither system is left with a mask the other doesn't know about.
-                ResponseEntity<String> makeNewMailbox = jamesEmailAgent.addNewEmail(requestBody.getRequestedEmail());
+                ResponseEntity<String> makeNewMailbox = jamesEmailAgent.addNewEmail(requestBody.getRequestedEmail(), requestBody.getPassword());
                 System.out.println("James addNewEmail status: " + makeNewMailbox.getStatusCode());
                 if (!makeNewMailbox.getStatusCode().is2xxSuccessful()) {
                     return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("James did not want to make the mailbox. " + makeNewMailbox.getBody());
@@ -101,6 +111,12 @@ public class MaskEmailController {
 
                 ResponseEntity<String> forwarding = jamesEmailAgent.setForwarding(requestBody.getUsername(), requestBody.getRequestedEmail());
                 System.out.println("Result of making forwarding rule: " + forwarding.getStatusCode());
+                if (!forwarding.getStatusCode().is2xxSuccessful()) {
+                    // Mailbox and CRM record exist; the user can retry with Enable.
+                    return ResponseEntity
+                            .status(HttpStatus.OK)
+                            .body("Mask Email is made, but forwarding could not be enabled. Press Enable to try again.");
+                }
                 return ResponseEntity
                         .status(HttpStatus.OK)
                         .body("Mask Email is made.");
@@ -114,7 +130,8 @@ public class MaskEmailController {
         // It will control that each user should have a limit number of email requests, it must be controlled with CRM.
     }
 
-    //Returns the list of mask emails for each user. the request must include request param username
+    //Returns the list of mask emails for each user. the request must include request param username.
+    //Each item's attributes also carry "forwarding": true/false, read from James.
     @GetMapping("")
     public ResponseEntity<String> maskEmailsList(@RequestHeader("X-Signature") String signature, @RequestParam String username) {
         System.out.println("MaskEmailsList is called.");
@@ -125,16 +142,11 @@ public class MaskEmailController {
                     .body("The email address field is empty.");
         }
 
-        SimpleResponseMessage response = new SimpleResponseMessage("");
-
         try {
 
             String payload = "{\"username\":\"" + username + "\"}";
             if(!signatureCheck.isRequestFromTrustedSource(signature, payload)) {
-                response.setMessage("Not authorised.");
-                return ResponseEntity
-                        .status(HttpStatus.UNAUTHORIZED)
-                        .body(new Gson().toJson(response));
+                return notAuthorised();
             }
             System.out.println("Request is from a trusted source.");
 
@@ -142,10 +154,19 @@ public class MaskEmailController {
             String id = account.id;
 
             CrmSendReceiveMany list = crmMaskEmailAgent.getMaskEmailsListByUserId(id);
-            //todo: list have the attribute for the mask emails of the user.
-            // Make a clean list of mask emails before sending that to Joomla.
 
-            return ResponseEntity.status(HttpStatus.OK).body(new Gson().toJson(list));
+            JsonObject tree = new Gson().toJsonTree(list).getAsJsonObject();
+            if (tree.has("data") && tree.get("data").isJsonArray()) {
+                for (JsonElement item : tree.getAsJsonArray("data")) {
+                    JsonObject attributes = item.getAsJsonObject().getAsJsonObject("attributes");
+                    if (attributes != null && attributes.has("mask_email")) {
+                        String mask = attributes.get("mask_email").getAsString();
+                        attributes.addProperty("forwarding", jamesEmailAgent.isForwarding(mask));
+                    }
+                }
+            }
+
+            return ResponseEntity.status(HttpStatus.OK).body(tree.toString());
         }
         catch (Exception e) {
             System.out.println("Something went wrong in MaskEmailController/maskEmailsList.");
@@ -154,70 +175,79 @@ public class MaskEmailController {
 
     }
 
-    @DeleteMapping("")
-    public ResponseEntity<String> deleteEmail(@RequestHeader("X-Signature") String signature, @RequestParam String account_id, @RequestParam String maskEmailId, @RequestParam String maskEmailAddress) {
-        System.out.println("DELETE MaskEmailsList is called.");
+    // Enable or disable forwarding of a mask to the user's real address (the Joomla username).
+    // Disabling only removes the forward: the mailbox keeps receiving mail and the user can
+    // still log in to it.
+    @PutMapping("/forwarding")
+    public ResponseEntity<String> setMaskForwarding(@RequestHeader("X-Signature") String signature, @RequestBody String rawBody) {
+        if (!signatureCheck.isRequestFromTrustedSource(signature, rawBody)) {
+            return notAuthorised();
+        }
+        FrontMaskForwardingRequestBody requestBody = new Gson().fromJson(rawBody, FrontMaskForwardingRequestBody.class);
 
-        if(account_id.isEmpty()) {
-            System.out.println("Account ID is empty.");
-            return ResponseEntity
-                    .status(HttpStatus.BAD_REQUEST)
-                    .body("The account_id param is not supplied.");
+        if (!ownsMask(requestBody.getUsername(), requestBody.getMaskEmail())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("This mask does not belong to your account.");
         }
 
-        if(maskEmailId.isEmpty()) {
-            System.out.println("Email ID is empty.");
-            return ResponseEntity
-                    .status(HttpStatus.BAD_REQUEST)
-                    .body("The maskEmailId param is not supplied.");
+        boolean ok;
+        if (requestBody.isEnabled()) {
+            ok = jamesEmailAgent.setForwarding(requestBody.getUsername(), requestBody.getMaskEmail())
+                    .getStatusCode().is2xxSuccessful();
+        } else {
+            ok = jamesEmailAgent.removeForwarding(requestBody.getUsername(), requestBody.getMaskEmail());
         }
 
-        if(maskEmailAddress.isEmpty()) {
-            System.out.println("maskEmailAddress Address is empty.");
-            return ResponseEntity
-                    .status(HttpStatus.BAD_REQUEST)
-                    .body("The maskEmailAddress param is not supplied.");
+        if (!ok) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Could not change forwarding.");
+        }
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(requestBody.isEnabled() ? "Forwarding is enabled." : "Forwarding is disabled.");
+    }
+
+    // Change the login password of a mask mailbox (active or disabled).
+    @PutMapping("/password")
+    public ResponseEntity<String> changeMaskPassword(@RequestHeader("X-Signature") String signature, @RequestBody String rawBody) {
+        if (!signatureCheck.isRequestFromTrustedSource(signature, rawBody)) {
+            return notAuthorised();
+        }
+        FrontMaskPasswordRequestBody requestBody = new Gson().fromJson(rawBody, FrontMaskPasswordRequestBody.class);
+
+        if (requestBody.getPassword() == null || requestBody.getPassword().isEmpty()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("The password field is empty.");
+        }
+        if (!ownsMask(requestBody.getUsername(), requestBody.getMaskEmail())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("This mask does not belong to your account.");
         }
 
-        SimpleResponseMessage response = new SimpleResponseMessage("");
+        if (!jamesEmailAgent.changePassword(requestBody.getMaskEmail(), requestBody.getPassword())) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Could not change the password.");
+        }
+        return ResponseEntity.status(HttpStatus.OK).body("Password is changed.");
+    }
 
+    // No DELETE endpoint: masks are never deleted, so an address can never pass to another user.
+
+    // True if the mask is in the CRM mask list of the account with this username.
+    private boolean ownsMask(String username, String maskEmail) {
+        if (username == null || username.isEmpty() || maskEmail == null || maskEmail.isEmpty()) {
+            return false;
+        }
         try {
-            // Control if the request is comming from a trusted source, Joomla.
-            String payload = "{\"account_id\":\"" + account_id + "\",\"maskEmailId\":\""+maskEmailId+ "\",\"maskEmailAddress\":\""+maskEmailAddress+"\"}";
-            if(!signatureCheck.isRequestFromTrustedSource(signature, payload)) {
-                System.out.println("Signature check failed.");
-                response.setMessage("Not authorised.");
-                return ResponseEntity
-                        .status(HttpStatus.UNAUTHORIZED)
-                        .body(new Gson().toJson(response));
+            CrmSendReceiveData account = crmAccountAgent.getAccountIdAndAttributesByUsername(username);
+            CrmSendReceiveMany list = crmMaskEmailAgent.getMaskEmailsListByUserId(account.id);
+            if (list == null || list.data == null) {
+                return false;
             }
-            System.out.println("Request is from a trusted source.");
-
-            //Try removing the Mask Email Record in CRM
-            ResponseEntity<String> crmResponse = crmMaskEmailAgent.delete(maskEmailId);
-
-            System.out.println("In controller, we see the status code as: " + crmResponse.getStatusCode());
-            // If operation was successful in CRM, try to remove the email from Apache James too
-            if(crmResponse.getStatusCode().toString().equals("201 CREATED")) {
-                System.out.println("CRM removed successfully.");
-                //Try to delete the email from James too:
-                boolean jamesResult = jamesEmailAgent.deleteEmail(maskEmailAddress);
-                System.out.println("jamesResult is: " + jamesResult);
-                if(jamesResult) {
-                    System.out.println("Email deleted successfully in both CRM and James.");
-                    return ResponseEntity.status(HttpStatus.OK).body("Email is deleted successfully.");
-                } else  {
-                    System.out.println("!!!!! - WARNING - CRM record is deleted but email could not be deleted.");
-                    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Server internal error.");
+            for (CrmSendReceiveData item : list.data) {
+                if (item.attributes instanceof CrmAttributeMailMaskReceive
+                        && maskEmail.equalsIgnoreCase(((CrmAttributeMailMaskReceive) item.attributes).getMaskEmail())) {
+                    return true;
                 }
-            } else {
-                System.out.println("Failed to delete email in CRM. James is not affected.");
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("CRM Server internal error.");
             }
-        }
-        catch (Exception e) {
-            System.out.println("Something went wrong in MaskEmailController/maskEmailsList.");
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Something went wrong in MaskEmailController/maskEmailsList.");
+            return false;
+        } catch (Exception e) {
+            System.out.println("Ownership check failed: " + e.getMessage());
+            return false;
         }
     }
 }

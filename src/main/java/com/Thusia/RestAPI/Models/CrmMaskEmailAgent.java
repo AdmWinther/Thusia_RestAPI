@@ -75,29 +75,5 @@ public class CrmMaskEmailAgent {
         return gson.fromJson(listJson, CrmSendReceiveMany.class);
     }
 
-    public ResponseEntity<String> delete(String maskEmailId) {
-        System.out.println("DELETE method of CrmMaskEmailAgent is called.");
-        String crmUrl = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl;
-        System.out.println("crmUrl: " + crmUrl);
-        try {
-            CrmSendReceiveSingle body = new CrmSendReceiveSingle(new CrmSendReceiveData());
-            body.data.type = CRM_Mask_Email_Module_Name;
-            body.data.id = maskEmailId;
-            body.data.attributes = new CrmAttributeDelete();
-
-            String bodyJson = new Gson().toJson(body);
-            System.out.println("CrmMaskEmailAgent.delete request body JSON : " + bodyJson);
-
-            String token = authentication.getAuthenticationToken();
-            System.out.println("Sending request to the CRM API");
-            String CrmResponseToDeletestatusCode = HttpRequest.patchNoContentResponseReturnsStatusCode(crmUrl, bodyJson, token);
-            System.out.println("CRM response to delete with Status Code: " + CrmResponseToDeletestatusCode);
-            return ResponseEntity.status(HttpStatus.CREATED).body(CrmResponseToDeletestatusCode);
-        } catch (Exception e) {
-            return ResponseEntity
-                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error, " + e.getMessage());
-        }
-
-    }
+    // No delete: masks are never deleted, so an address can never pass to another user.
 }
