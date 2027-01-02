@@ -20,7 +20,7 @@ public class CrmAttributeAccountCreate implements CrmAttributeInterface {
         // Later when Account Email Address is verified, the password will be used to create a user in Joomla Frontend.
         // Password is stored hashed and we received the hashed password from Joomla.
         this.industry = password;
-        //generate a random 6 digit code and store it in sic_code
+        //generate a random 32 bit string
         this.sic_code = String.valueOf((int) (Math.random() * 900000) + 100000);
 
         rating = "0";

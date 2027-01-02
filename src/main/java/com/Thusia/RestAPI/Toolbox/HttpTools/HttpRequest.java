@@ -137,7 +137,6 @@ public class HttpRequest {
         try {
             System.out.println("Joomla POST Request");
             System.out.println("Server URL: " + serverUrl);
-            System.out.println("JSON Body: " + jsonBody);
 
             URL url = new URL(serverUrl);
             HttpURLConnection connection = (HttpURLConnection) url.openConnection();
@@ -148,7 +147,6 @@ public class HttpRequest {
             connection.setRequestProperty("Accept", "*/*");
             connection.setRequestProperty("Accept-Encoding", "gzip, deflate, br");
             //send the token in Bearer format
-            System.out.println("Token" + token);
             if (token != null && !token.isEmpty()) connection.setRequestProperty("Authorization", "Bearer " + token); //set the token in the request
 
 

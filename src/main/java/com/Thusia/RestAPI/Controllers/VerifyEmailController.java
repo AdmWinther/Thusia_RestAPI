@@ -47,7 +47,6 @@ public class VerifyEmailController {
 
     @GetMapping("")
     public ResponseEntity<String> verifyEmail(@RequestParam String userId, @RequestParam String code) {
-        System.out.println("VerifyEmailController: userId: " + userId + ", code: " + code);
         String url = CRM_API_ServerUrl + "/" + CRM_API_AllModulesUrl + "/" + CRM_NewAccountModuleName +"/" + userId;
         String token;
         CrmSendReceiveData crmModuleQueryResultItem;
@@ -75,7 +74,6 @@ public class VerifyEmailController {
             String responseJson = HttpRequest.get(url, token);
 
             // Create Gson with the custom deserializer
-            System.out.println("responseJson L89@VerifyEmailController: " + responseJson);
             Gson gson = new GsonBuilder()
                     .registerTypeAdapter(CrmSendReceiveData.class, new CrmModuleQueryResultItemDeserializer())
                     .create();
@@ -129,8 +127,6 @@ public class VerifyEmailController {
 
             Gson gson = new Gson();
             String jsonBody = gson.toJson(joomlaUser);
-
-            System.out.println("Joomla NewUserRequestBody: " + jsonBody);
 
             String apiResponse = HttpRequest.postJoomla(createUserUrl, jsonBody, JOOMLA_API_TOKEN);
             System.out.println("Joomla createNewUserResponse: " + apiResponse);
